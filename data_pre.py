@@ -12,6 +12,7 @@ pandarallel.initialize(progress_bar=True, nb_workers=os.cpu_count())
 
 data_path = './data'
 traindata_path = os.path.join(data_path, 'train-v2.xlsx')
+validdata_path = os.path.join(data_path, 'valid-v2.xlsx')
 os.makedirs(data_path, exist_ok=True)
 
 floor_map = {
@@ -71,6 +72,14 @@ class data_pre:
     def __init__(self):
         pass
     
+    def get_data(self):
+        print("Loading data...")
+        df1 = pd.read_excel(traindata_path)
+        df1.columns = df1.columns.str.strip()
+        df2 = pd.read_excel(validdata_path)
+        df2.columns = df2.columns.str.strip()
+        return pd.concat([df1, df2], ignore_index=True)
+    
     def get_pre_data_path(self, version, nrows, reuse=True):
         traindata_path_pre_X = os.path.join(data_path, 'pre-X', version)
         traindata_path_pre_Y = os.path.join(data_path, 'pre-Y', version)
@@ -125,11 +134,9 @@ class data_pre:
         binary_features = ["建物現況格局-隔間", "有無管理組織"]
 
         if not os.path.exists(pre_X) or not os.path.exists(pre_Y):
-            print("Loading data...")
-            df = pd.read_excel(traindata_path, nrows=nrows)
-            df.columns = df.columns.str.strip()
-            print("processing data...")
-            
+            df = self.get_data()
+
+            print("processing data...")            
             df["交易年月日"] = df["交易年月日"].parallel_apply(self.roc_to_ad)
             df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
             df["year"] = df["交易年月日"].dt.year
@@ -196,11 +203,9 @@ class data_pre:
         binary_features = ["建物現況格局-隔間", "有無管理組織"]
 
         if not os.path.exists(pre_X) or not os.path.exists(pre_Y):
-            print("Loading data...")
-            df = pd.read_excel(traindata_path, nrows=nrows)
-            df.columns = df.columns.str.strip()
+            df = self.get_data()
+
             print("processing data...")
-            
             df["交易年月日"] = df["交易年月日"].parallel_apply(self.roc_to_ad)
             df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
             df["year"] = df["交易年月日"].dt.year
@@ -270,11 +275,9 @@ class data_pre:
         binary_features = ["建物現況格局-隔間", "有無管理組織"]
 
         if not os.path.exists(pre_X) or not os.path.exists(pre_Y):
-            print("Loading data...")
-            df = pd.read_excel(traindata_path, nrows=nrows)
-            df.columns = df.columns.str.strip()
+            df = self.get_data()
+
             print("processing data...")
-            
             df["交易年月日"] = df["交易年月日"].parallel_apply(self.roc_to_ad)
             df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
             df["year"] = df["交易年月日"].dt.year
