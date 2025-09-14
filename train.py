@@ -28,6 +28,7 @@ class train:
         self.param_dist = None
         self.nrows = nrows
         self.reuse = reuse
+        self.data_pre = data_pre(test=False, nrows=self.nrows, reuse=self.reuse, version="v3")
 
     def get_model(self):
         match self.model_choice:
@@ -69,9 +70,8 @@ class train:
                 import joblib
                 joblib.dump(self.model, f"{model_path}/regression-model-{nrows}-{timestamp}.joblib")
 
-    def run(self):    
-        data_pre = data_pre(test=False, nrows=self.nrows, reuse=self.reuse, version="v3")
-        self.X, self.Y = data_pre.preprocess()
+    def run(self):
+        self.X, self.Y = self.data_pre.preprocess()
         print("X shape:", self.X.shape)
         print("Y shape:", self.Y.shape)
     
