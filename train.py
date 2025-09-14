@@ -18,28 +18,17 @@ import pandas as pd
 model_path = "./model"
 results_path = "./results"
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--nrows", type=int, default=-1, help="number of rows to read from training data")
-parser.add_argument("--reuse", type=bool, default=False, help="reuse previous preprocessed data")
-args = parser.parse_args()
-
-nrows = args.nrows
-reuse = args.reuse
-if nrows == -1:
-    nrows = None
 os.makedirs(model_path, exist_ok=True)
 os.makedirs(results_path, exist_ok=True)
 
 class train:
-    def __init__(self):
+    def __init__(self, nrows=None, reuse=False):
         self.model = None
         self.model_choice = "randomforest"
         self.param_dist = None
-        data_pre = data_pre(test=False, nrows=nrows, reuse=reuse, version="v3")
-        self.X, self.Y = data_pre.preprocess()
-        print("X shape:", self.X.shape)
-        print("Y shape:", self.Y.shape)
-    
+        self.nrows = nrows
+        self.reuse = reuse
+
     def get_model(self):
         match self.model_choice:
             case "xgboost":
@@ -80,7 +69,12 @@ class train:
                 import joblib
                 joblib.dump(self.model, f"{model_path}/regression-model-{nrows}-{timestamp}.joblib")
 
-    def run(self):
+    def run(self):    
+        data_pre = data_pre(test=False, nrows=self.nrows, reuse=self.reuse, version="v3")
+        self.X, self.Y = data_pre.preprocess()
+        print("X shape:", self.X.shape)
+        print("Y shape:", self.Y.shape)
+    
         self.get_model()
 
         X_train, X_test, Y_train, Y_test = train_test_split(self.X, self.Y, test_size=0.2, random_state=42)
@@ -113,5 +107,14 @@ class train:
         predictor.run()
 
 if __name__ == "__main__":
-    trainer = train()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--nrows", type=int, default=-1, help="number of rows to read from training data")
+    parser.add_argument("--reuse", type=bool, default=False, help="reuse previous preprocessed data")
+    args = parser.parse_args()
+
+    nrows = args.nrows
+    reuse = args.reuse
+    if nrows == -1:
+        nrows = None
+    trainer = train(nrows=nrows, reuse=reuse)
     trainer.run()
