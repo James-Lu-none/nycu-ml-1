@@ -13,6 +13,7 @@ pandarallel.initialize(progress_bar=True, nb_workers=os.cpu_count())
 data_path = 'data'
 traindata_path = os.path.join(data_path, 'train-v2.xlsx')
 validdata_path = os.path.join(data_path, 'valid-v2.xlsx')
+testdata_path = os.path.join(data_path, 'test-reindex-test-v2.1.xlsx')
 os.makedirs(data_path, exist_ok=True)
 
 floor_map = {
@@ -76,12 +77,18 @@ class data_pre:
         self.version = version
 
     def get_data(self):
-        print("Loading data...")
-        df1 = pd.read_excel(traindata_path)
-        df1.columns = df1.columns.str.strip()
-        df2 = pd.read_excel(validdata_path)
-        df2.columns = df2.columns.str.strip()
-        return pd.concat([df1, df2], ignore_index=True)
+        if self.test:
+            print("Loading test data...")
+            df = pd.read_excel(testdata_path)
+            df.columns = df.columns.str.strip()
+            return df
+        else:
+            print("Loading training data...")
+            df1 = pd.read_excel(traindata_path)
+            df1.columns = df1.columns.str.strip()
+            df2 = pd.read_excel(validdata_path)
+            df2.columns = df2.columns.str.strip()
+            return pd.concat([df1, df2], ignore_index=True)
 
     def get_pre_data_path(self):
         traindata_path_pre_X = os.path.join(data_path, 'pre-X', self.version)
@@ -186,8 +193,9 @@ class data_pre:
             print("saving preprocessed data...")
             feature_names = preprocessor.get_feature_names_out()
             X = pd.DataFrame(X.toarray(), columns=feature_names)
-            X.to_csv(pre_X, index=False)
-            Y.to_csv(pre_Y, index=False)
+            if not self.test:
+                X.to_csv(pre_X, index=False)
+                Y.to_csv(pre_Y, index=False)
         else:
             print("Loading preprocessed data...")
             X = pd.read_csv(pre_X, engine="pyarrow")
@@ -256,8 +264,9 @@ class data_pre:
             print("saving preprocessed data...")
             feature_names = preprocessor.get_feature_names_out()
             X = pd.DataFrame(X.toarray(), columns=feature_names)
-            X.to_csv(pre_X, index=False)
-            Y.to_csv(pre_Y, index=False)
+            if not self.test:
+                X.to_csv(pre_X, index=False)
+                Y.to_csv(pre_Y, index=False)
         else:
             print("Loading preprocessed data...")
             X = pd.read_csv(pre_X, engine="pyarrow")
@@ -331,8 +340,9 @@ class data_pre:
             print("saving preprocessed data...")
             feature_names = preprocessor.get_feature_names_out()
             X = pd.DataFrame(X.toarray(), columns=feature_names)
-            X.to_csv(pre_X, index=False)
-            Y.to_csv(pre_Y, index=False)
+            if not self.test:
+                X.to_csv(pre_X, index=False)
+                Y.to_csv(pre_Y, index=False)
         else:
             print("Loading preprocessed data...")
             X = pd.read_csv(pre_X, engine="pyarrow")
