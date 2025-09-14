@@ -5,6 +5,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LinearRegression
 import numpy as np
+import os
 
 numeric_features = [
     "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
@@ -23,6 +24,7 @@ categorical_features = [
 binary_features = ["建物現況格局-隔間", "有無管理組織"]
 nrows = None
 traindata_path = './train-v2.xlsx'
+traindata_pre_path = './train-v2-pre.csv'
 
 class data_pre:
     def __init__(self):
@@ -38,18 +40,33 @@ class data_pre:
         return pd.to_datetime(f"{year}-{month}-{day}", errors="coerce")
 
     def preprocess(self):
-        df = pd.read_excel(traindata_path, nrows=nrows)
-        df.columns = df.columns.str.strip()
+        X, Y = None, None
+        if not os.path.exists(traindata_pre_path):
+            print("Loading data...")
+            df = pd.read_excel(traindata_path, nrows=nrows)
+            df.columns = df.columns.str.strip()
+            print("processing data...")
 
-        df["交易年月日"] = df["交易年月日"].apply(self.roc_to_ad)
-        df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
-        df["year"] = df["交易年月日"].dt.year
-        df["month"] = df["交易年月日"].dt.month
-        df["weekday"] = df["交易年月日"].dt.weekday
+            df["交易年月日"] = df["交易年月日"].apply(self.roc_to_ad)
+            df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
+            df["year"] = df["交易年月日"].dt.year
+            df["month"] = df["交易年月日"].dt.month
+            df["weekday"] = df["交易年月日"].dt.weekday
 
-        X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
-        Y = pd.to_numeric(df["總價元"], errors="coerce")
+            X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
+            Y = pd.to_numeric(df["總價元"], errors="coerce")
 
+            binary_mapping = {"有": 1, "無": 0}
+            for col in binary_features:
+                X[col] = X[col].map(binary_mapping)
+            X.to_csv("./train-v2-pre.csv", index=False)
+        else:
+            print("Loading preprocessed data...")
+            X = pd.read_csv(traindata_pre_path)
+            df = pd.read_excel(traindata_path, nrows=nrows)
+            df.columns = df.columns.str.strip()
+            Y = pd.to_numeric(df["總價元"], errors="coerce")
+        
         numeric_transformer = Pipeline(steps=[
             ("scaler", StandardScaler())
         ])
@@ -58,10 +75,6 @@ class data_pre:
             ("encoder", OneHotEncoder(handle_unknown="ignore"))
         ])
 
-        binary_mapping = {"有": 1, "無": 0}
-        for col in binary_features:
-            X[col] = X[col].map(binary_mapping)
-
         preprocessor = ColumnTransformer(
             transformers=[
                 ("num", numeric_transformer, numeric_features),
@@ -69,5 +82,5 @@ class data_pre:
             ],
             remainder="drop"
         )
-
+        print("data preprocessing done")
         return preprocessor, X, Y
