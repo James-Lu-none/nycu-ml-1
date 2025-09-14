@@ -15,7 +15,6 @@ from sklearn.model_selection import GridSearchCV, KFold
 from sklearn.metrics import r2_score
 import pandas as pd
 
-model_choice = "xgboost"
 model_path = "./model"
 results_path = "./results"
 
@@ -31,81 +30,88 @@ if nrows == -1:
 os.makedirs(model_path, exist_ok=True)
 os.makedirs(results_path, exist_ok=True)
 
-def get_model():
-    match model_choice:
-        case "xgboost":
-            model = XGBRegressor(
-                n_jobs=-1,
-                tree_method='hist',
-                device='cuda'
-            )
-        case "randomforest":
-            model = RandomForestRegressor(
-                n_estimators=200,
-                n_jobs=-1,
-                verbose=2
-            )
-        case "regression":
-            from sklearn.linear_model import LinearRegression
-            model = LinearRegression(
-                n_jobs=-1
-            )
-    return model
+class train:
+    def __init__(self):
+        self.model = None
+        self.model_choice = "randomforest"
+        self.param_dist = None
+        data_pre = data_pre(test=False, nrows=nrows, reuse=reuse, version="v3")
+        self.X, self.Y = data_pre.preprocess()
+        print("X shape:", self.X.shape)
+        print("Y shape:", self.Y.shape)
+    
+    def get_model(self):
+        match self.model_choice:
+            case "xgboost":
+                self.param_dist = {
+                    "n_estimators": [500],
+                    "max_depth": [6],
+                    "learning_rate": [0.1],
+                }
+                self.model = XGBRegressor(
+                    n_jobs=-1,
+                    tree_method='hist',
+                    device='cuda'
+                )
+            case "randomforest":
+                self.param_dist = {
+                    "n_estimators": [500],
+                }
+                self.Y = self.Y['總價元'].tolist()
+                self.model = RandomForestRegressor(
+                    n_jobs=-1,
+                    verbose=2
+                )
+            case "regression":
+                from sklearn.linear_model import LinearRegression
+                self.model = LinearRegression(
+                    n_jobs=-1
+                )
 
-def save_model(model):
-    timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
-    match model_choice:
-        case "xgboost":
-            model.save_model(f"{model_path}/xgboost-model-{nrows}-{timestamp}.json")
-        case "randomforest":
-            import joblib
-            joblib.dump(model, f"{model_path}/randomforest-model-{nrows}-{timestamp}.joblib")
-        case "regression":
-            import joblib
-            joblib.dump(model, f"{model_path}/regression-model-{nrows}-{timestamp}.joblib")
+    def save_model(self):
+        timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
+        match self.model_choice:
+            case "xgboost":
+                self.model.save_model(f"{model_path}/xgboost-model-{nrows}-{timestamp}.json")
+            case "randomforest":
+                import joblib
+                joblib.dump(self.model, f"{model_path}/randomforest-model-{nrows}-{timestamp}.joblib")
+            case "regression":
+                import joblib
+                joblib.dump(self.model, f"{model_path}/regression-model-{nrows}-{timestamp}.joblib")
 
-data_pre = data_pre(test=False, nrows=nrows, reuse=reuse, version="v3")
-X, Y = data_pre.preprocess()
-print("X shape:", X.shape)
-print("Y shape:", Y.shape)
-X_train, X_test, Y_train, Y_test = train_test_split(X, Y, test_size=0.2, random_state=42)
-print("X_train shape:", X_train.shape)
-print("Y_train shape:", Y_train.shape)
-print("X_test shape:", X_test.shape)
-print("Y_test shape:", Y_test.shape)
+    def run(self):
+        self.get_model()
 
-param_dist = {
-    "n_estimators": [1000],
-    "max_depth": [6],
-    "learning_rate": [0.1],
-}
+        X_train, X_test, Y_train, Y_test = train_test_split(self.X, self.Y, test_size=0.2, random_state=42)
+        cv_strategy = KFold(n_splits=5, shuffle=True, random_state=42)
+        grid_search = GridSearchCV(
+            estimator=self.model,
+            param_grid=self.param_dist,
+            scoring="r2",
+            cv=cv_strategy,
+            verbose=2,
+            n_jobs=-1
+        )
 
-model = get_model()
+        grid_search.fit(X_train, Y_train)
 
-cv_strategy = KFold(n_splits=5, shuffle=True, random_state=42)
-grid_search = GridSearchCV(
-    estimator=model,
-    param_grid=param_dist,
-    scoring="r2",
-    cv=cv_strategy,
-    verbose=2,
-    n_jobs=-1
-)
+        print("Best parameters:", grid_search.best_params_)
+        print("Best CV R²:", grid_search.best_score_)
+        self.save_model(grid_search.best_estimator_)
 
-grid_search.fit(X_train, Y_train)
+        results_df = pd.DataFrame(grid_search.cv_results_)
+        sorted_results = results_df.sort_values('mean_test_score', ascending=False)
+        timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
+        sorted_results.to_csv(os.path.join(results_path, f'grid_search_results_{timestamp}.csv'), index=False)
 
-print("Best parameters:", grid_search.best_params_)
-print("Best CV R²:", grid_search.best_score_)
-save_model(grid_search.best_estimator_)
+        Y_pred = grid_search.best_estimator_.predict(X_test)
+        r2 = r2_score(Y_test, Y_pred)
+        print(f"Test R²: {r2}")
 
-results_df = pd.DataFrame(grid_search.cv_results_)
-sorted_results = results_df.sort_values('mean_test_score', ascending=False)
-timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
-sorted_results.to_csv(os.path.join(results_path, f'grid_search_results_{timestamp}.csv'), index=False)
+        predictor = predict(model = grid_search.best_estimator_, model_choice=self.model_choice)
+        predictor.run()
 
-Y_pred = grid_search.best_estimator_.predict(X_test)
-r2 = r2_score(Y_test, Y_pred)
-print(f"Test R²: {r2}")
-
-predictor = predict(model = grid_search.best_estimator_, model_choice=model_choice)
-predictor.run()
+if __name__ == "__main__":
+    trainer = train()
+    trainer.run()
