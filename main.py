@@ -15,10 +15,6 @@ import numpy as np
 data_pre = data_pre()
 
 preprocessor, X, Y = data_pre.preprocess()
-X_trans = preprocessor.fit_transform(X)
-X_trans_df = pd.DataFrame(X_trans.toarray() if hasattr(X_trans, "toarray") else X_trans)
-
-X_trans_df.to_csv("./train-v2-pre.csv", index=False)
 
 model = Pipeline(steps=[
     ("preprocessor", preprocessor),
