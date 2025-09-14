@@ -10,7 +10,7 @@ model_path = "model"
 data_path = "data"
 
 testdata_path = os.path.join(data_path, "test-reindex-test-v2.1.xlsx")
-model_file = os.path.join(model_path, "xgboost-model-None-2025-09-14T11-01-54.json")
+model_file = os.path.join(model_path, "xgboost-model-None-2025-09-14T13-14-56.json")
 
 os.makedirs(output_path, exist_ok=True)
 os.makedirs(model_path, exist_ok=True)
