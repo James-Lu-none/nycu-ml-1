@@ -30,6 +30,10 @@ traindata_path = os.path.join(data_path, 'train-v2.xlsx')
 traindata_path_pre_X = os.path.join(data_path, 'pre-X')
 traindata_path_pre_Y = os.path.join(data_path, 'pre-Y')
 
+os.makedirs(data_path, exist_ok=True)
+os.makedirs(traindata_path_pre_X, exist_ok=True)
+os.makedirs(traindata_path_pre_Y, exist_ok=True)
+
 class data_pre:
     def __init__(self):
         pass

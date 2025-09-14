@@ -1,6 +1,7 @@
 # training data: ./train-v2.xlsx
 # testing data: ./test-reindex-test-v2.xlsx
 # validation data: ./valid-v2.xlsx
+import os
 from data_pre import data_pre
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
@@ -13,6 +14,8 @@ model = None
 model_choice = "randomforest"
 model_path = "./model"
 nrows = 5000
+
+os.makedirs(model_path, exist_ok=True)
 
 data_pre = data_pre()
 
