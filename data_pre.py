@@ -76,19 +76,44 @@ class data_pre:
         self.reuse = reuse
         self.version = version
 
+        self.testdata_len = None
+        self.traindata_len = None
+        self.validdata_len = None
+
     def get_data(self):
         if self.test:
             print("Loading test data...")
-            df = pd.read_excel(testdata_path)
-            df.columns = df.columns.str.strip()
-            return df
+            df1 = pd.read_excel(testdata_path)
+            self.testdata_len = len(df1)
+
+            # in order to migitate feature_names mismatch, we have to append the vaild and training data below to have the full feature parsed
+            df2 = pd.read_excel(traindata_path)
+            self.traindata_len = len(df2)
+            df2.drop(columns=["總價元"], inplace=True)
+
+            df3 = pd.read_excel(validdata_path)
+            self.validdata_len = len(df3)
+            df3.drop(columns=["總價元"], inplace=True)
+            
+            print(f"testdata_len: {self.testdata_len}, traindata_len: {self.traindata_len}, validdata_len: {self.validdata_len}")
+            return pd.concat([df1, df2, df3], ignore_index=True)
         else:
             print("Loading training data...")
             df1 = pd.read_excel(traindata_path)
+            self.traindata_len = len(df1)
             df1.columns = df1.columns.str.strip()
+
             df2 = pd.read_excel(validdata_path)
+            self.validdata_len = len(df2)
             df2.columns = df2.columns.str.strip()
-            return pd.concat([df1, df2], ignore_index=True)
+
+            # in order to migitate feature_names mismatch, we have to append the test data below to have the full feature parsed
+            df3 = pd.read_excel(testdata_path)
+            self.testdata_len = len(df3)
+            df3["總價元"] = 0
+            
+            print(f"testdata_len: {self.testdata_len}, traindata_len: {self.traindata_len}, validdata_len: {self.validdata_len}")
+            return pd.concat([df1, df2, df3], ignore_index=True)
 
     def get_pre_data_path(self):
         if self.test:
@@ -355,7 +380,15 @@ class data_pre:
             print("saving preprocessed data...")
             feature_names = preprocessor.get_feature_names_out()
             X = pd.DataFrame(X.toarray(), columns=feature_names)
-            if not self.test:
+            
+            if self.test:
+                X = X.head(self.testdata_len)
+                Y = None
+            else:
+                mask = (Y != 0).squeeze()   # make sure it's a boolean Series
+                X = X[mask]
+                Y = Y[mask]
+
                 X.to_csv(pre_X, index=False)
                 Y.to_csv(pre_Y, index=False)
         else:
