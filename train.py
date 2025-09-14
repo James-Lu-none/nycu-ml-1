@@ -11,11 +11,11 @@ import numpy as np
 
 data_pre = data_pre()
 
-X, Y = data_pre.preprocess()
+X, Y = data_pre.preprocess(300)
 
 model = None
 model_choice = "randomforest"
-
+model_path = "./model"
 
 match model_choice:
     case "xgboost":
@@ -38,8 +38,9 @@ model.fit(x_train, y_train)
 print("Train R²:", model.score(x_train, y_train))
 print("Test R²:", model.score(x_test, y_test))
 
+timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
 if model_choice == "xgboost":
-    model.save_model("xgboost-model.json")
+    model.save_model(f"{model_path}/xgboost-model-{timestamp}.json")
 elif model_choice == "randomforest":
     import joblib
-    joblib.dump(model, "randomforest-model.joblib")
+    joblib.dump(model, f"{model_path}/randomforest-model-{timestamp}.joblib")

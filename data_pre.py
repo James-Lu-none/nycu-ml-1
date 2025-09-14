@@ -24,7 +24,7 @@ categorical_features = [
 ]
 
 binary_features = ["建物現況格局-隔間", "有無管理組織"]
-nrows = None
+
 traindata_path = './train-v2.xlsx'
 traindata_pre_path_X = './train-v2-pre-X.csv'
 traindata_pre_path_Y = './train-v2-pre-Y.csv'
@@ -41,7 +41,7 @@ class data_pre:
         day = int(roc_str[5:7])
         return pd.to_datetime(f"{year}-{month}-{day}", errors="coerce")
 
-    def preprocess(self):
+    def preprocess(self, nrows=None):
         X, Y = None, None
         if not os.path.exists(traindata_pre_path_X) or not os.path.exists(traindata_pre_path_Y):
             print("Loading data...")
