@@ -42,6 +42,7 @@ class data_pre:
         df.columns = df.columns.str.strip()
 
         df["交易年月日"] = df["交易年月日"].apply(self.roc_to_ad)
+        df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
         df["year"] = df["交易年月日"].dt.year
         df["month"] = df["交易年月日"].dt.month
         df["weekday"] = df["交易年月日"].dt.weekday
