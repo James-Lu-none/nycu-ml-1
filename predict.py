@@ -5,16 +5,17 @@ import numpy as np
 from data_pre import data_pre
 
 class predict:
-    def __init__(self):
+    def __init__(self, model_choice="xgboost", model=None, model_file=None):
         self.data_pre = data_pre(test=True, nrows=None, reuse=False, version="v3")
-        self.model_choice = "xgboost"
+        self.model_choice = model_choice
         self.output_path = "output"
         self.model_path = "model"
         self.data_path = "data"
         
-        self.model = None
+        self.model = model
+        self.model_file = model_file
         self.testdata_path = os.path.join(self.data_path, "test-reindex-test-v2.1.xlsx")
-        self.model_file = None
+        
 
     def load_model(self):
         match self.model_choice:
@@ -32,8 +33,6 @@ class predict:
         X, _ = self.data_pre.preprocess()
         print("X shape:", X.shape)
 
-        self.load_model()
-        
         Y = self.model.predict(X)
         print("Predicted Y shape:", Y.shape)
 
