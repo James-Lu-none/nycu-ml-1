@@ -45,9 +45,9 @@ class train:
                 )
             case "randomforest":
                 self.param_dist = {
-                    "n_estimators": [500],
+                    "n_estimators": [50],
                 }
-                self.Y = self.Y['總價元'].tolist()
+                # self.Y = self.Y['總價元'].tolist()
                 self.model = RandomForestRegressor(
                     n_jobs=-1,
                     verbose=2
@@ -62,13 +62,13 @@ class train:
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
         match self.model_choice:
             case "xgboost":
-                self.model.save_model(f"{model_path}/xgboost-model-{nrows}-{timestamp}.json")
+                self.model.save_model(f"{model_path}/xgboost-model-{self.nrows}-{timestamp}.json")
             case "randomforest":
                 import joblib
-                joblib.dump(self.model, f"{model_path}/randomforest-model-{nrows}-{timestamp}.joblib")
+                joblib.dump(self.model, f"{model_path}/randomforest-model-{self.nrows}-{timestamp}.joblib")
             case "regression":
                 import joblib
-                joblib.dump(self.model, f"{model_path}/regression-model-{nrows}-{timestamp}.joblib")
+                joblib.dump(self.model, f"{model_path}/regression-model-{self.nrows}-{timestamp}.joblib")
 
     def run(self):
         self.X, self.Y = self.data_pre.preprocess()
@@ -92,7 +92,7 @@ class train:
 
         print("Best parameters:", grid_search.best_params_)
         print("Best CV R²:", grid_search.best_score_)
-        self.save_model(grid_search.best_estimator_)
+        self.save_model()
 
         results_df = pd.DataFrame(grid_search.cv_results_)
         sorted_results = results_df.sort_values('mean_test_score', ascending=False)
