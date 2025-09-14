@@ -230,8 +230,8 @@ class data_pre:
                 Y.to_csv(pre_Y, index=False)
         else:
             print("Loading preprocessed data...")
-            X = pd.read_csv(pre_X, engine="pyarrow")
-            Y = pd.read_csv(pre_Y, engine="pyarrow")
+            X = pd.read_csv(pre_X)
+            Y = pd.read_csv(pre_Y)
         
         X.columns = [str(i) for i in range(X.shape[1])]
         print("done.")
@@ -305,8 +305,8 @@ class data_pre:
                 Y.to_csv(pre_Y, index=False)
         else:
             print("Loading preprocessed data...")
-            X = pd.read_csv(pre_X, engine="pyarrow")
-            Y = pd.read_csv(pre_Y, engine="pyarrow")
+            X = pd.read_csv(pre_X)
+            Y = pd.read_csv(pre_Y)
         
         X.columns = [str(i) for i in range(X.shape[1])]
         print("done.")
@@ -393,8 +393,8 @@ class data_pre:
                 Y.to_csv(pre_Y, index=False)
         else:
             print("Loading preprocessed data...")
-            X = pd.read_csv(pre_X, engine="pyarrow")
-            Y = pd.read_csv(pre_Y, engine="pyarrow")
+            X = pd.read_csv(pre_X)
+            Y = pd.read_csv(pre_Y)
         
         X.columns = [str(i) for i in range(X.shape[1])]
         print("done.")
