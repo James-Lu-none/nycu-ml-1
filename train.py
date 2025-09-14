@@ -14,7 +14,7 @@ data_pre = data_pre()
 X, Y = data_pre.preprocess()
 
 model = None
-model_choice = "xgboost"  # "xgboost" or "randomforest"
+model_choice = "randomforest"
 
 
 match model_choice:
@@ -37,3 +37,9 @@ model.fit(x_train, y_train)
 
 print("Train R²:", model.score(x_train, y_train))
 print("Test R²:", model.score(x_test, y_test))
+
+if model_choice == "xgboost":
+    model.save_model("xgboost-model.json")
+elif model_choice == "randomforest":
+    import joblib
+    joblib.dump(model, "randomforest-model.joblib")
