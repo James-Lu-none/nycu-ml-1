@@ -89,12 +89,15 @@ class data_pre:
             X = preprocessor.fit_transform(X)
 
             print("saving preprocessed data...")
-            X = pd.DataFrame(X.toarray() if hasattr(X, "toarray") else X)
+            feature_names = preprocessor.get_feature_names_out()
+            X = pd.DataFrame(X.toarray(), columns=feature_names)
             X.to_csv(pre_X, index=False)
             Y.to_csv(pre_Y, index=False)
         else:
             print("Loading preprocessed data...")
             X = pd.read_csv(pre_X, engine="pyarrow")
             Y = pd.read_csv(pre_Y, engine="pyarrow")
+        
+        X.columns = [str(i) for i in range(X.shape[1])]
         print("done.")
         return X, Y
