@@ -10,7 +10,7 @@ from xgboost import XGBRegressor
 import xgboost as xgb
 import numpy as np
 import argparse
-from sklearn.model_selection import GridSearchCV
+from sklearn.model_selection import GridSearchCV, KFold
 from sklearn.metrics import r2_score
 import pandas as pd
 
@@ -68,10 +68,6 @@ X, Y = data_pre.preprocess()
 print("X shape:", X.shape)
 print("Y shape:", Y.shape)
 
-x_train, x_test, y_train, y_test = train_test_split(
-    X, Y, test_size=0.2, random_state=42
-)
-
 param_dist = {
     "n_estimators": [1000],
     "max_depth": [6],
@@ -79,16 +75,18 @@ param_dist = {
 }
 
 model = get_model()
+
+cv_strategy = KFold(n_splits=5, shuffle=True, random_state=42)
 grid_search = GridSearchCV(
     estimator=model,
     param_grid=param_dist,
     scoring="r2",
-    cv=5,
+    cv=cv_strategy,
     verbose=2,
     n_jobs=-1
 )
 
-grid_search.fit(x_train, y_train)
+grid_search.fit(X, Y)
 
 print("Best parameters:", grid_search.best_params_)
 print("Best CV R²:", grid_search.best_score_)
