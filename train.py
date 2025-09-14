@@ -69,7 +69,7 @@ print("X shape:", X.shape)
 print("Y shape:", Y.shape)
 
 param_dist = {
-    "n_estimators": [1000],
+    "n_estimators": [3000, 5000, 7000, 10000],
     "max_depth": [6],
     "learning_rate": [0.1],
 }
