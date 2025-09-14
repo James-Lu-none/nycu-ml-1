@@ -17,7 +17,7 @@ model_path = "./model"
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--nrows", type=int, default=-1, help="number of rows to read from training data")
-parser.add_argument("--reuse", type=bool, default=True, help="reuse previous preprocessed data")
+parser.add_argument("--reuse", type=bool, default=False, help="reuse previous preprocessed data")
 args = parser.parse_args()
 
 nrows = args.nrows
