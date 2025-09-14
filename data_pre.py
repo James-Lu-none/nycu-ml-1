@@ -69,9 +69,12 @@ floor_map = {
 }
 
 class data_pre:
-    def __init__(self):
-        pass
-    
+    def __init__(self, test=False, nrows=None, reuse=True, version="v1") -> None:
+        self.test = test
+        self.nrows = nrows
+        self.reuse = reuse
+        self.version = version
+
     def get_data(self):
         print("Loading data...")
         df1 = pd.read_excel(traindata_path)
@@ -79,18 +82,18 @@ class data_pre:
         df2 = pd.read_excel(validdata_path)
         df2.columns = df2.columns.str.strip()
         return pd.concat([df1, df2], ignore_index=True)
-    
-    def get_pre_data_path(self, version, nrows, reuse=True):
-        traindata_path_pre_X = os.path.join(data_path, 'pre-X', version)
-        traindata_path_pre_Y = os.path.join(data_path, 'pre-Y', version)
+
+    def get_pre_data_path(self):
+        traindata_path_pre_X = os.path.join(data_path, 'pre-X', self.version)
+        traindata_path_pre_Y = os.path.join(data_path, 'pre-Y', self.version)
         os.makedirs(traindata_path_pre_X, exist_ok=True)
         os.makedirs(traindata_path_pre_Y, exist_ok=True)
 
-        pre_X = os.path.join(traindata_path_pre_X, f"{nrows}")
-        pre_Y = os.path.join(traindata_path_pre_Y, f"{nrows}")
+        pre_X = os.path.join(traindata_path_pre_X, f"{self.nrows}")
+        pre_Y = os.path.join(traindata_path_pre_Y, f"{self.nrows}")
         print(f"pre_X: {pre_X}")
         print(f"pre_Y: {pre_Y}")
-        if not reuse:
+        if not self.reuse:
             print("Removing previous preprocessed data...")
             try:
                 os.remove(pre_X)
@@ -115,10 +118,19 @@ class data_pre:
         else:
             return floor_map.get(row["移轉層次"], np.nan)
 
-    def preprocess_v1(self, nrows=None, reuse=True):
+    def preprocess(self):
+        if self.version == 1:
+            return self.preprocess_v1()
+        elif self.version == 2:
+            return self.preprocess_v2()
+        elif self.version == 3:
+            return self.preprocess_v3()
+        else:
+            raise ValueError(f"Unknown version {self.version}")
+        
+    def preprocess_v1(self):
         X, Y = None, None
-        version = "v1"
-        pre_X, pre_Y = self.get_pre_data_path(version, nrows, reuse)
+        pre_X, pre_Y = self.get_pre_data_path()
         
         numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
@@ -185,10 +197,9 @@ class data_pre:
         print("done.")
         return X, Y
     
-    def preprocess_v2(self, nrows=None, reuse=True):
+    def preprocess_v2(self):
         X, Y = None, None
-        version = "v2"
-        pre_X, pre_Y = self.get_pre_data_path(version, nrows, reuse)
+        pre_X, pre_Y = self.get_pre_data_path()
 
         numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
@@ -258,8 +269,7 @@ class data_pre:
 
     def preprocess_v3(self, nrows=None, reuse=True):
         X, Y = None, None
-        version = "v3"
-        pre_X, pre_Y = self.get_pre_data_path(version, nrows, reuse)
+        pre_X, pre_Y = self.get_pre_data_path()
 
         numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
