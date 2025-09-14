@@ -126,11 +126,11 @@ class data_pre:
             return floor_map.get(row["移轉層次"], np.nan)
 
     def preprocess(self):
-        if self.version == 1:
+        if self.version == "v1":
             return self.preprocess_v1()
-        elif self.version == 2:
+        elif self.version == "v2":
             return self.preprocess_v2()
-        elif self.version == 3:
+        elif self.version == "v3":
             return self.preprocess_v3()
         else:
             raise ValueError(f"Unknown version {self.version}")
