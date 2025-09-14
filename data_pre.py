@@ -70,7 +70,23 @@ floor_map = {
 class data_pre:
     def __init__(self):
         pass
+    
+    def get_pre_data_path(self, version, nrows, reuse=True):
+        traindata_path_pre_X = os.path.join(data_path, 'pre-X', version)
+        traindata_path_pre_Y = os.path.join(data_path, 'pre-Y', version)
+        os.makedirs(traindata_path_pre_X, exist_ok=True)
+        os.makedirs(traindata_path_pre_Y, exist_ok=True)
 
+        pre_X = os.path.join(traindata_path_pre_X, f"{nrows}")
+        pre_Y = os.path.join(traindata_path_pre_Y, f"{nrows}")
+
+        if not reuse:
+            if os.path.exists(pre_X):
+                os.remove(pre_X)
+            if os.path.exists(pre_Y):
+                os.remove(pre_Y)
+        return pre_X, pre_Y
+    
     def roc_to_ad(self, roc_int):
         if not str(roc_int).isdigit() or len(str(roc_int)) != 7:
             return pd.NaT
@@ -89,6 +105,9 @@ class data_pre:
 
     def preprocess_v1(self, nrows=None, reuse=True):
         X, Y = None, None
+        version = "v1"
+        pre_X, pre_Y = self.get_pre_data_path(version, nrows, reuse)
+        
         numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
             "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
@@ -105,14 +124,7 @@ class data_pre:
 
         binary_features = ["建物現況格局-隔間", "有無管理組織"]
 
-        traindata_path_pre_X = os.path.join(data_path, 'pre-X_v1')
-        traindata_path_pre_Y = os.path.join(data_path, 'pre-Y_v1')
-        os.makedirs(traindata_path_pre_X, exist_ok=True)
-        os.makedirs(traindata_path_pre_Y, exist_ok=True)
-
-        pre_X = os.path.join(traindata_path_pre_X, f"{nrows}")
-        pre_Y = os.path.join(traindata_path_pre_Y, f"{nrows}")
-        if not os.path.exists(pre_X) or not os.path.exists(pre_Y) or not reuse:
+        if not os.path.exists(pre_X) or not os.path.exists(pre_Y):
             print("Loading data...")
             df = pd.read_excel(traindata_path, nrows=nrows)
             df.columns = df.columns.str.strip()
@@ -166,6 +178,8 @@ class data_pre:
     def preprocess_v2(self, nrows=None, reuse=True):
         X, Y = None, None
         version = "v2"
+        pre_X, pre_Y = self.get_pre_data_path(version, nrows, reuse)
+
         numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
             "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
@@ -181,20 +195,7 @@ class data_pre:
 
         binary_features = ["建物現況格局-隔間", "有無管理組織"]
 
-        traindata_path_pre_X = os.path.join(data_path, 'pre-X', version)
-        traindata_path_pre_Y = os.path.join(data_path, 'pre-Y', version)
-        os.makedirs(traindata_path_pre_X, exist_ok=True)
-        os.makedirs(traindata_path_pre_Y, exist_ok=True)
-
-        pre_X = os.path.join(traindata_path_pre_X, f"{nrows}")
-        pre_Y = os.path.join(traindata_path_pre_Y, f"{nrows}")
-
-        if not reuse:
-            if os.path.exists(pre_X):
-                os.remove(pre_X)
-            if os.path.exists(pre_Y):
-                os.remove(pre_Y)
-        if not os.path.exists(pre_X) or not os.path.exists(pre_Y) or not reuse:
+        if not os.path.exists(pre_X) or not os.path.exists(pre_Y):
             print("Loading data...")
             df = pd.read_excel(traindata_path, nrows=nrows)
             df.columns = df.columns.str.strip()
