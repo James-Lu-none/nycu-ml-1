@@ -9,17 +9,25 @@ from sklearn.ensemble import RandomForestRegressor
 from xgboost import XGBRegressor
 import xgboost as xgb
 import numpy as np
+import argparse
 
 model = None
 model_choice = "xgboost"
 model_path = "./model"
-nrows = 20000
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--nrows", type=int, default=40000, help="number of rows to read from training data")
+parser.add_argument("--reuse", type=bool, default=True, help="reuse previous preprocessed data")
+args = parser.parse_args()
+
+nrows = args.nrows
+reuse = args.reuse
 
 os.makedirs(model_path, exist_ok=True)
 
 data_pre = data_pre()
 
-X, Y = data_pre.preprocess(nrows=nrows)
+X, Y = data_pre.preprocess(nrows=nrows, reuse=reuse)
 
 match model_choice:
     case "xgboost":
