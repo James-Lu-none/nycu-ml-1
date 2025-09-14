@@ -9,30 +9,10 @@ import os
 from pandarallel import pandarallel
 
 pandarallel.initialize(progress_bar=True, nb_workers=os.cpu_count())
-numeric_features = [
-    "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
-    "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
-    "車位移轉總面積平方公尺", "year", "month", "weekday"
-]
-
-categorical_features = [
-    "鄉鎮市區", "交易標的", "都市土地使用分區", 
-    "非都市土地使用分區", "非都市土地使用編定",
-    "移轉層次", "總樓層數", "建物型態", 
-    "主要用途", "主要建材", "車位類別", 
-    "建案名稱", "棟及號"
-]
-
-binary_features = ["建物現況格局-隔間", "有無管理組織"]
 
 data_path = './data'
 traindata_path = os.path.join(data_path, 'train-v2.xlsx')
-traindata_path_pre_X = os.path.join(data_path, 'pre-X')
-traindata_path_pre_Y = os.path.join(data_path, 'pre-Y')
-
 os.makedirs(data_path, exist_ok=True)
-os.makedirs(traindata_path_pre_X, exist_ok=True)
-os.makedirs(traindata_path_pre_Y, exist_ok=True)
 
 class data_pre:
     def __init__(self):
@@ -47,8 +27,29 @@ class data_pre:
         day = int(roc_str[5:7])
         return pd.to_datetime(f"{year}-{month}-{day}", errors="coerce")
 
-    def preprocess(self, nrows=None):
+    def preprocess_v1(self, nrows=None):
         X, Y = None, None
+        numeric_features = [
+            "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
+            "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
+            "車位移轉總面積平方公尺", "year", "month", "weekday"
+        ]
+
+        categorical_features = [
+            "鄉鎮市區", "交易標的", "都市土地使用分區", 
+            "非都市土地使用分區", "非都市土地使用編定",
+            "移轉層次", "總樓層數", "建物型態", 
+            "主要用途", "主要建材", "車位類別", 
+            "建案名稱", "棟及號"
+        ]
+
+        binary_features = ["建物現況格局-隔間", "有無管理組織"]
+
+        traindata_path_pre_X = os.path.join(data_path, 'pre-X_v1')
+        traindata_path_pre_Y = os.path.join(data_path, 'pre-Y_v1')
+        os.makedirs(traindata_path_pre_X, exist_ok=True)
+        os.makedirs(traindata_path_pre_Y, exist_ok=True)
+
         pre_X = os.path.join(traindata_path_pre_X, f"{nrows}")
         pre_Y = os.path.join(traindata_path_pre_Y, f"{nrows}")
         if not os.path.exists(pre_X) or not os.path.exists(pre_Y):
