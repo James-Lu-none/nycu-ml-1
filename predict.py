@@ -39,4 +39,10 @@ model = load_model(model_file)
 print("X shape:", X.shape)
 Y = model.predict(X)
 print("Predicted Y shape:", Y.shape)
-pd.DataFrame(Y, columns=["predicted_price"]).to_csv(output_path, index=False)
+dftest = pd.read_excel(testdata_path)
+Y = pd.DataFrame({
+    "編號": dftest["編號"],
+    "總價元": Y
+})
+
+Y.to_csv(output_path, index=False)
