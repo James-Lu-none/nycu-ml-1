@@ -29,6 +29,8 @@ os.makedirs(model_path, exist_ok=True)
 data_pre = data_pre()
 
 X, Y = data_pre.preprocess_v3(nrows=nrows, reuse=reuse)
+print("X shape:", X.shape)
+print("Y shape:", Y.shape)
 
 match model_choice:
     case "xgboost":
