@@ -256,7 +256,8 @@ class data_pre:
         numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
             "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
-            "移轉層次", "總樓層數", "車位移轉總面積平方公尺", "year", "month", "weekday"
+            "移轉層次", "總樓層數", "車位移轉總面積平方公尺", "year", "month", "weekday",
+            "交易筆棟數-土地", "交易筆棟數-建物", "交易筆棟數-車位"
         ]
 
         categorical_features = [
@@ -282,7 +283,7 @@ class data_pre:
 
             df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
 
-            X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號"])
+            X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月"])
             Y = pd.to_numeric(df["總價元"], errors="coerce")
 
             binary_mapping = {"有": 1, "無": 0}
