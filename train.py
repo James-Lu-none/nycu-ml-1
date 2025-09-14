@@ -11,9 +11,9 @@ import xgboost as xgb
 import numpy as np
 
 model = None
-model_choice = "randomforest"
+model_choice = "regression"
 model_path = "./model"
-nrows = 5000
+nrows = 20000
 
 os.makedirs(model_path, exist_ok=True)
 
@@ -35,7 +35,12 @@ match model_choice:
             n_jobs=-1,
             verbose=2
         )
-
+    case "regression":
+        from sklearn.linear_model import LinearRegression
+        model = LinearRegression(
+            n_jobs=-1
+        )
+        
 x_train, x_test, y_train, y_test = train_test_split(X, Y, test_size=0.2, random_state=42)
 model.fit(x_train, y_train)
 
@@ -43,8 +48,13 @@ print("Train R²:", model.score(x_train, y_train))
 print("Test R²:", model.score(x_test, y_test))
 
 timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
-if model_choice == "xgboost":
-    model.save_model(f"{model_path}/xgboost-model-{timestamp}.json")
-elif model_choice == "randomforest":
-    import joblib
-    joblib.dump(model, f"{model_path}/randomforest-model-{timestamp}.joblib")
+
+match model_choice:
+    case "xgboost":
+        model.save_model(f"{model_path}/xgboost-model-{nrows}-{timestamp}.json")
+    case "randomforest":
+        import joblib
+        joblib.dump(model, f"{model_path}/randomforest-model-{nrows}-{timestamp}.joblib")
+    case "regression":
+        import joblib
+        joblib.dump(model, f"{model_path}/regression-model-{nrows}-{timestamp}.joblib")
