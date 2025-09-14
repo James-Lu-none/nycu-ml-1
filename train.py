@@ -71,7 +71,7 @@ x_train, x_test, y_train, y_test = train_test_split(
 
 param_dist = {
     "n_estimators": [500, 1000],
-    "max_depth": [4, 6, 8],
+    "max_depth": [5, 6, 7],
     "learning_rate": [0.01, 0.05, 0.1],
 }
 
