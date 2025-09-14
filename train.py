@@ -12,9 +12,11 @@ import numpy as np
 import argparse
 from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import r2_score
+import pandas as pd
 
 model_choice = "xgboost"
 model_path = "./model"
+results_path = "./results"
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--nrows", type=int, default=-1, help="number of rows to read from training data")
@@ -26,6 +28,7 @@ reuse = args.reuse
 if nrows == -1:
     nrows = None
 os.makedirs(model_path, exist_ok=True)
+os.makedirs(results_path, exist_ok=True)
 
 def get_model():
     match model_choice:
@@ -70,15 +73,15 @@ x_train, x_test, y_train, y_test = train_test_split(
 )
 
 param_dist = {
-    "n_estimators": [500, 1000],
-    "max_depth": [4, 6, 8, 10],
-    "learning_rate": [0.01, 0.05, 0.1],
+    "n_estimators": [1000],
+    "max_depth": [6],
+    "learning_rate": [0.1],
 }
 
 model = get_model()
 grid_search = GridSearchCV(
     estimator=model,
-    param_grid=param_dist,  # Note: param_grid instead of param_distributions
+    param_grid=param_dist,
     scoring="r2",
     cv=5,
     verbose=2,
@@ -89,9 +92,9 @@ grid_search.fit(x_train, y_train)
 
 print("Best parameters:", grid_search.best_params_)
 print("Best CV R²:", grid_search.best_score_)
+save_model(grid_search.best_estimator_)
 
-best_model = grid_search.best_estimator_
-test_r2 = r2_score(y_test, best_model.predict(x_test))
-print("Test R²:", test_r2)
-
-save_model(best_model)
+results_df = pd.DataFrame(grid_search.cv_results_)
+sorted_results = results_df.sort_values('mean_test_score', ascending=False)
+timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
+sorted_results.to_csv(os.path.join(results_path, f'grid_search_results_{timestamp}.csv'), index=False)
