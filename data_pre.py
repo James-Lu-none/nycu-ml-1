@@ -94,7 +94,7 @@ class data_pre:
             Y.to_csv(pre_Y, index=False)
         else:
             print("Loading preprocessed data...")
-            X = pd.read_csv(pre_X, engine="pyarrow", squeezing=True)
+            X = pd.read_csv(pre_X, engine="pyarrow")
             Y = pd.read_csv(pre_Y, engine="pyarrow")
         print("done.")
         return X, Y
