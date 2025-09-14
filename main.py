@@ -8,6 +8,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
 from xgboost import XGBRegressor
 import numpy as np
 
@@ -21,7 +22,11 @@ X_trans_df.to_csv("./train-v2-pre.csv", index=False)
 
 model = Pipeline(steps=[
     ("preprocessor", preprocessor),
-    ("regressor", LinearRegression())
+    ("regressor", RandomForestRegressor(
+        n_estimators=200, 
+        n_jobs=-1,
+        verbose=2
+    ))
 ])
 
 x_train, x_test, y_train, y_test = train_test_split(X, Y, test_size=0.2, random_state=42)
