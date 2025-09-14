@@ -11,7 +11,7 @@ import xgboost as xgb
 import numpy as np
 
 model = None
-model_choice = "regression"
+model_choice = "xgboost"
 model_path = "./model"
 nrows = 20000
 
