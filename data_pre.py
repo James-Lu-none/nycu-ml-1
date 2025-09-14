@@ -21,49 +21,51 @@ categorical_features = [
 ]
 
 binary_features = ["建物現況格局-隔間", "有無管理組織"]
-
-def roc_to_ad(roc_int):
-    if not str(roc_int).isdigit() or len(str(roc_int)) != 7:
-        return pd.NaT
-    roc_str = str(int(roc_int)).zfill(7)
-    year = int(roc_str[:3]) + 1911
-    month = int(roc_str[3:5])
-    day = int(roc_str[5:7])
-    return pd.to_datetime(f"{year}-{month}-{day}", errors="coerce")
-
+nrows = 30
 traindata_path = './train-v2.xlsx'
 
-df = pd.read_excel(traindata_path, nrows=30)
-df.columns = df.columns.str.strip()
+class data_pre:
+    def __init__(self):
+        pass
 
-df["交易年月日"] = df["交易年月日"].apply(roc_to_ad)
-df["year"] = df["交易年月日"].dt.year
-df["month"] = df["交易年月日"].dt.month
-df["weekday"] = df["交易年月日"].dt.weekday
+    def roc_to_ad(self, roc_int):
+        if not str(roc_int).isdigit() or len(str(roc_int)) != 7:
+            return pd.NaT
+        roc_str = str(int(roc_int)).zfill(7)
+        year = int(roc_str[:3]) + 1911
+        month = int(roc_str[3:5])
+        day = int(roc_str[5:7])
+        return pd.to_datetime(f"{year}-{month}-{day}", errors="coerce")
 
-X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
+    def preprocess(self):
+        df = pd.read_excel(traindata_path, nrows=nrows)
+        df.columns = df.columns.str.strip()
 
-numeric_transformer = Pipeline(steps=[
-    ("scaler", StandardScaler())
-])
+        df["交易年月日"] = df["交易年月日"].apply(self.roc_to_ad)
+        df["year"] = df["交易年月日"].dt.year
+        df["month"] = df["交易年月日"].dt.month
+        df["weekday"] = df["交易年月日"].dt.weekday
 
-categorical_transformer = Pipeline(steps=[
-    ("encoder", OneHotEncoder(handle_unknown="ignore"))
-])
+        X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
 
-binary_mapping = {"有": 1, "無": 0}
-for col in binary_features:
-    X[col] = X[col].map(binary_mapping)
+        numeric_transformer = Pipeline(steps=[
+            ("scaler", StandardScaler())
+        ])
 
-preprocessor = ColumnTransformer(
-    transformers=[
-        ("num", numeric_transformer, numeric_features),
-        ("cat", categorical_transformer, categorical_features)
-    ],
-    remainder="drop"
-)
+        categorical_transformer = Pipeline(steps=[
+            ("encoder", OneHotEncoder(handle_unknown="ignore"))
+        ])
 
-X_trans = preprocessor.fit_transform(X)
-X_trans_df = pd.DataFrame(X_trans.toarray() if hasattr(X_trans, "toarray") else X_trans)
+        binary_mapping = {"有": 1, "無": 0}
+        for col in binary_features:
+            X[col] = X[col].map(binary_mapping)
 
-X_trans_df.to_csv("./train-v2-pre.csv", index=False)
+        preprocessor = ColumnTransformer(
+            transformers=[
+                ("num", numeric_transformer, numeric_features),
+                ("cat", categorical_transformer, categorical_features)
+            ],
+            remainder="drop"
+        )
+
+        return preprocessor, X
