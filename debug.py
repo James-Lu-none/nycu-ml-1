@@ -26,13 +26,25 @@ def get_unique_values(column_name):
 
     unique_values_test = set(df_test[column_name].dropna().unique())
     return list(unique_values), list(unique_values_test)
-city, city_test = get_unique_values("鄉鎮市區")
 
-print("Unique values in '鄉鎮市區':", city)
-print("length:", len(city))
+def get_data_len():
+    df = pd.read_excel(testdata_path)
+    # print(df.head())
+    # print(df.tail())
+    # df[df["編號"] != df.index + 1]
+    print(df[df["編號"] != df.index + 1])
+    return len(df)
 
-print("Unique values in '鄉鎮市區' in test:", city_test)
-print("length:", len(city_test))
+print("Test data length:", get_data_len())
+# city, city_test = get_unique_values("鄉鎮市區")
 
-diff = set(city) - set(city_test)
-print("Difference between city and city_test:", diff)
+# print("Unique values in '鄉鎮市區':", city)
+# print("length:", len(city))
+
+# print("Unique values in '鄉鎮市區' in test:", city_test)
+# print("length:", len(city_test))
+
+# diff = set(city) - set(city_test)
+# print("Difference between city and city_test:", diff)
+
+
