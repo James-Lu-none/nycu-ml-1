@@ -3,6 +3,7 @@
 # validation data: ./valid-v2.xlsx
 import os
 from data_pre import data_pre
+from predict import predict
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestRegressor
@@ -106,3 +107,5 @@ Y_pred = grid_search.best_estimator_.predict(X_test)
 r2 = r2_score(Y_test, Y_pred)
 print(f"Test R²: {r2}")
 
+predictor = predict(model = grid_search.best_estimator_, model_choice=model_choice)
+predictor.run()
