@@ -1,4 +1,26 @@
 import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LinearRegression
+import numpy as np
+
+numeric_features = [
+    "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
+    "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
+    "車位移轉總面積平方公尺", "year", "month", "weekday"
+]
+
+categorical_features = [
+    "鄉鎮市區", "交易標的", "都市土地使用分區", 
+    "非都市土地使用分區", "非都市土地使用編定",
+    "移轉層次", "總樓層數", "建物型態", 
+    "主要用途", "主要建材", "車位類別", 
+    "建案名稱", "棟及號"
+]
+
+binary_features = ["建物現況格局-隔間", "有無管理組織"]
 
 def roc_to_ad(roc_int):
     if not str(roc_int).isdigit() or len(str(roc_int)) != 7:
@@ -18,43 +40,30 @@ df["交易年月日"] = df["交易年月日"].apply(roc_to_ad)
 df["year"] = df["交易年月日"].dt.year
 df["month"] = df["交易年月日"].dt.month
 df["weekday"] = df["交易年月日"].dt.weekday
-df = df.drop(columns=["交易年月日"])
 
-df["都市土地使用分區"] = df["都市土地使用分區"].map({"有": 1, "無": 0})
+X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
 
-num_cols = [
-    "土地移轉總面積平方公尺",
-    "建物移轉總面積平方公尺",
-    "建物現況格局-房",
-    "建物現況格局-廳",
-    "建物現況格局-衛",
-    "車位移轉總面積平方公尺"
-]
-df[num_cols] = df[num_cols].apply(pd.to_numeric, errors="coerce")
+numeric_transformer = Pipeline(steps=[
+    ("scaler", StandardScaler())
+])
 
-# Handle categorical yes/no fields
-df["建物現況格局-隔間"] = df["建物現況格局-隔間"].map({"有": 1, "無": 0})
-df["有無管理組織"] = df["有無管理組織"].map({"有": 1, "無": 0})
+categorical_transformer = Pipeline(steps=[
+    ("encoder", OneHotEncoder(handle_unknown="ignore"))
+])
 
-# Fill NaN in text/categorical fields
-df = df.fillna({"備註": "", "建案名稱": "", "棟及號": "", "解約情形": ""})
+binary_mapping = {"有": 1, "無": 0}
+for col in binary_features:
+    X[col] = X[col].map(binary_mapping)
 
-# Example: extract "樓層比率"
-def parse_floor_ratio(row):
-    try:
-        current = int(str(row["移轉層次"]).replace("全", "1").replace("層", "").strip())
-        total = int(str(row["總樓層數"]).replace("層", "").strip())
-        return current / total if total > 0 else None
-    except:
-        return None
+preprocessor = ColumnTransformer(
+    transformers=[
+        ("num", numeric_transformer, numeric_features),
+        ("cat", categorical_transformer, categorical_features)
+    ],
+    remainder="drop"
+)
 
-df["樓層比率"] = df.apply(parse_floor_ratio, axis=1)
+X_trans = preprocessor.fit_transform(X)
+X_trans_df = pd.DataFrame(X_trans.toarray() if hasattr(X_trans, "toarray") else X_trans)
 
-# --- Optional Feature Engineering ---
-# 房/廳/衛總數
-df["房廳衛總數"] = df["建物現況格局-房"] + df["建物現況格局-廳"] + df["建物現況格局-衛"]
-
-# 樓層高層/低層 (binary feature)
-df["是否高樓層"] = (df["樓層比率"] > 0.5).astype(int)
-
-df.to_csv('./train-v2-pre.csv', index=False)
+X_trans_df.to_csv("./train-v2-pre.csv", index=False)
