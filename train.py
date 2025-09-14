@@ -16,23 +16,24 @@ model_choice = "xgboost"
 model_path = "./model"
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--nrows", type=int, default=40000, help="number of rows to read from training data")
+parser.add_argument("--nrows", type=int, default=-1, help="number of rows to read from training data")
 parser.add_argument("--reuse", type=bool, default=True, help="reuse previous preprocessed data")
 args = parser.parse_args()
 
 nrows = args.nrows
 reuse = args.reuse
-
+if nrows == -1:
+    nrows = None
 os.makedirs(model_path, exist_ok=True)
 
 data_pre = data_pre()
 
-X, Y = data_pre.preprocess_v2(nrows=nrows, reuse=reuse)
+X, Y = data_pre.preprocess_v3(nrows=nrows, reuse=reuse)
 
 match model_choice:
     case "xgboost":
         model = XGBRegressor(
-            n_estimators=200,
+            n_estimators=1000,
             n_jobs=-1,
             tree_method='hist',
             device='cuda'
