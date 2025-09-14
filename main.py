@@ -8,16 +8,13 @@ from sklearn.ensemble import RandomForestRegressor
 
 data_pre = data_pre()
 
-preprocessor, X, Y = data_pre.preprocess()
+X, Y = data_pre.preprocess()
 
-model = Pipeline(steps=[
-    ("preprocessor", preprocessor),
-    ("regressor", RandomForestRegressor(
-        n_estimators=200, 
-        n_jobs=-1,
-        verbose=2
-    ))
-])
+model = RandomForestRegressor(
+    n_estimators=200,
+    n_jobs=-1,
+    verbose=2
+)
 
 x_train, x_test, y_train, y_test = train_test_split(X, Y, test_size=0.2, random_state=42)
 model.fit(x_train, y_train)

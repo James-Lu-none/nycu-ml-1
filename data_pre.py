@@ -61,27 +61,32 @@ class data_pre:
             binary_mapping = {"有": 1, "無": 0}
             for col in binary_features:
                 X[col] = X[col].map(binary_mapping)
+            
+            numeric_transformer = Pipeline(steps=[
+                ("scaler", StandardScaler())
+            ])
+
+            categorical_transformer = Pipeline(steps=[
+                ("encoder", OneHotEncoder(handle_unknown="ignore"))
+            ])
+
+            preprocessor = ColumnTransformer(
+                transformers=[
+                    ("num", numeric_transformer, numeric_features),
+                    ("cat", categorical_transformer, categorical_features)
+                ],
+                remainder="drop"
+            )
+            print("perform data transformation...")
+            X = preprocessor.fit_transform(X)
+
+            print("saving preprocessed data...")
+            X = pd.DataFrame(X.toarray() if hasattr(X, "toarray") else X)
             X.to_csv(traindata_pre_path_X, index=False)
             Y.to_csv(traindata_pre_path_Y, index=False)
         else:
             print("Loading preprocessed data...")
             X = pd.read_csv(traindata_pre_path_X)
             Y = pd.read_csv(traindata_pre_path_Y)
-
-        numeric_transformer = Pipeline(steps=[
-            ("scaler", StandardScaler())
-        ])
-
-        categorical_transformer = Pipeline(steps=[
-            ("encoder", OneHotEncoder(handle_unknown="ignore"))
-        ])
-
-        preprocessor = ColumnTransformer(
-            transformers=[
-                ("num", numeric_transformer, numeric_features),
-                ("cat", categorical_transformer, categorical_features)
-            ],
-            remainder="drop"
-        )
-        print("data preprocessing done")
-        return preprocessor, X, Y
+        print("done.")
+        return X, Y
