@@ -6,7 +6,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LinearRegression
 import numpy as np
 import os
+from pandarallel import pandarallel
 
+pandarallel.initialize(progress_bar=True, nb_workers=os.cpu_count())
 numeric_features = [
     "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
     "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
@@ -46,8 +48,8 @@ class data_pre:
             df = pd.read_excel(traindata_path, nrows=nrows)
             df.columns = df.columns.str.strip()
             print("processing data...")
-
-            df["交易年月日"] = df["交易年月日"].apply(self.roc_to_ad)
+            
+            df["交易年月日"] = df["交易年月日"].parallel_apply(self.roc_to_ad)
             df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
             df["year"] = df["交易年月日"].dt.year
             df["month"] = df["交易年月日"].dt.month
