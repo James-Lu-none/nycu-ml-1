@@ -67,9 +67,14 @@ data_pre = data_pre(test=False, nrows=nrows, reuse=reuse, version="v3")
 X, Y = data_pre.preprocess()
 print("X shape:", X.shape)
 print("Y shape:", Y.shape)
+X_train, X_test, Y_train, Y_test = train_test_split(X, Y, test_size=0.2, random_state=42)
+print("X_train shape:", X_train.shape)
+print("Y_train shape:", Y_train.shape)
+print("X_test shape:", X_test.shape)
+print("Y_test shape:", Y_test.shape)
 
 param_dist = {
-    "n_estimators": [3000, 5000, 7000, 10000],
+    "n_estimators": [1000],
     "max_depth": [6],
     "learning_rate": [0.1],
 }
@@ -86,7 +91,7 @@ grid_search = GridSearchCV(
     n_jobs=-1
 )
 
-grid_search.fit(X, Y)
+grid_search.fit(X_train, Y_train)
 
 print("Best parameters:", grid_search.best_params_)
 print("Best CV R²:", grid_search.best_score_)
@@ -96,3 +101,8 @@ results_df = pd.DataFrame(grid_search.cv_results_)
 sorted_results = results_df.sort_values('mean_test_score', ascending=False)
 timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
 sorted_results.to_csv(os.path.join(results_path, f'grid_search_results_{timestamp}.csv'), index=False)
+
+Y_pred = grid_search.best_estimator_.predict(X_test)
+r2 = r2_score(Y_test, Y_pred)
+print(f"Test R²: {r2}")
+
