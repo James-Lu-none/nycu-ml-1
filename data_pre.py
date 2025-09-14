@@ -21,7 +21,7 @@ categorical_features = [
 ]
 
 binary_features = ["建物現況格局-隔間", "有無管理組織"]
-nrows = 30
+nrows = None
 traindata_path = './train-v2.xlsx'
 
 class data_pre:
