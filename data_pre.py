@@ -26,8 +26,8 @@ categorical_features = [
 binary_features = ["建物現況格局-隔間", "有無管理組織"]
 nrows = None
 traindata_path = './train-v2.xlsx'
-traindata_pre_path = './train-v2-pre.csv'
-
+traindata_pre_path_X = './train-v2-pre-X.csv'
+traindata_pre_path_Y = './train-v2-pre-Y.csv'
 class data_pre:
     def __init__(self):
         pass
@@ -43,7 +43,7 @@ class data_pre:
 
     def preprocess(self):
         X, Y = None, None
-        if not os.path.exists(traindata_pre_path):
+        if not os.path.exists(traindata_pre_path_X) or not os.path.exists(traindata_pre_path_Y):
             print("Loading data...")
             df = pd.read_excel(traindata_path, nrows=nrows)
             df.columns = df.columns.str.strip()
@@ -61,14 +61,13 @@ class data_pre:
             binary_mapping = {"有": 1, "無": 0}
             for col in binary_features:
                 X[col] = X[col].map(binary_mapping)
-            X.to_csv("./train-v2-pre.csv", index=False)
+            X.to_csv(traindata_pre_path_X, index=False)
+            Y.to_csv(traindata_pre_path_Y, index=False)
         else:
             print("Loading preprocessed data...")
-            X = pd.read_csv(traindata_pre_path)
-            df = pd.read_excel(traindata_path, nrows=nrows)
-            df.columns = df.columns.str.strip()
-            Y = pd.to_numeric(df["總價元"], errors="coerce")
-        
+            X = pd.read_csv(traindata_pre_path_X)
+            Y = pd.read_csv(traindata_pre_path_Y)
+
         numeric_transformer = Pipeline(steps=[
             ("scaler", StandardScaler())
         ])
