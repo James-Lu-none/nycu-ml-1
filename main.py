@@ -2,14 +2,18 @@
 # testing data: ./test-reindex-test-v2.xlsx
 # validation data: ./valid-v2.xlsx
 import pandas as pd
-import torch
-import torch.nn as nn
-from sklearn.base import BaseEstimator, RegressorMixin
 from data_pre import data_pre
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LinearRegression
+from xgboost import XGBRegressor
+import numpy as np
 
 data_pre = data_pre()
 
-preprocessor, X = data_pre.preprocess()
+preprocessor, X, Y = data_pre.preprocess()
 X_trans = preprocessor.fit_transform(X)
 X_trans_df = pd.DataFrame(X_trans.toarray() if hasattr(X_trans, "toarray") else X_trans)
 

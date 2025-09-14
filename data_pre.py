@@ -47,6 +47,7 @@ class data_pre:
         df["weekday"] = df["交易年月日"].dt.weekday
 
         X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
+        Y = pd.to_numeric(df["總價元"], errors="coerce")
 
         numeric_transformer = Pipeline(steps=[
             ("scaler", StandardScaler())
@@ -68,4 +69,4 @@ class data_pre:
             remainder="drop"
         )
 
-        return preprocessor, X
+        return preprocessor, X, Y
