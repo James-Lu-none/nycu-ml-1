@@ -10,7 +10,7 @@ from xgboost import XGBRegressor
 import xgboost as xgb
 import numpy as np
 import argparse
-from sklearn.model_selection import RandomizedSearchCV
+from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import r2_score
 
 model_choice = "xgboost"
@@ -71,28 +71,26 @@ x_train, x_test, y_train, y_test = train_test_split(
 
 param_dist = {
     "n_estimators": [500, 1000],
-    "max_depth": [5, 6, 7],
+    "max_depth": [4, 6, 8, 10],
     "learning_rate": [0.01, 0.05, 0.1],
 }
 
 model = get_model()
-random_search = RandomizedSearchCV(
+grid_search = GridSearchCV(
     estimator=model,
-    param_distributions=param_dist,
-    n_iter=5,
+    param_grid=param_dist,  # Note: param_grid instead of param_distributions
     scoring="r2",
-    cv=3,
+    cv=5,
     verbose=2,
-    random_state=42,
     n_jobs=-1
 )
 
-random_search.fit(x_train, y_train)
+grid_search.fit(x_train, y_train)
 
-print("Best parameters:", random_search.best_params_)
-print("Best CV R²:", random_search.best_score_)
+print("Best parameters:", grid_search.best_params_)
+print("Best CV R²:", grid_search.best_score_)
 
-best_model = random_search.best_estimator_
+best_model = grid_search.best_estimator_
 test_r2 = r2_score(y_test, best_model.predict(x_test))
 print("Test R²:", test_r2)
 
