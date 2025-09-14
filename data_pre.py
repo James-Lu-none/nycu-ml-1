@@ -25,9 +25,11 @@ categorical_features = [
 
 binary_features = ["建物現況格局-隔間", "有無管理組織"]
 
-traindata_path = './train-v2.xlsx'
-traindata_pre_path_X = './train-v2-pre-X.csv'
-traindata_pre_path_Y = './train-v2-pre-Y.csv'
+data_path = './data'
+traindata_path = os.path.join(data_path, 'train-v2.xlsx')
+traindata_path_pre_X = os.path.join(data_path, 'pre-X')
+traindata_path_pre_Y = os.path.join(data_path, 'pre-Y')
+
 class data_pre:
     def __init__(self):
         pass
@@ -43,7 +45,9 @@ class data_pre:
 
     def preprocess(self, nrows=None):
         X, Y = None, None
-        if not os.path.exists(traindata_pre_path_X) or not os.path.exists(traindata_pre_path_Y):
+        pre_X = os.path.join(traindata_path_pre_X, f"{nrows}")
+        pre_Y = os.path.join(traindata_path_pre_Y, f"{nrows}")
+        if not os.path.exists(pre_X) or not os.path.exists(pre_Y):
             print("Loading data...")
             df = pd.read_excel(traindata_path, nrows=nrows)
             df.columns = df.columns.str.strip()
@@ -82,11 +86,11 @@ class data_pre:
 
             print("saving preprocessed data...")
             X = pd.DataFrame(X.toarray() if hasattr(X, "toarray") else X)
-            X.to_csv(traindata_pre_path_X, index=False)
-            Y.to_csv(traindata_pre_path_Y, index=False)
+            X.to_csv(pre_X, index=False)
+            Y.to_csv(pre_Y, index=False)
         else:
             print("Loading preprocessed data...")
-            X = pd.read_csv(traindata_pre_path_X)
-            Y = pd.read_csv(traindata_pre_path_Y)
+            X = pd.read_csv(pre_X)
+            Y = pd.read_csv(pre_Y)
         print("done.")
         return X, Y
