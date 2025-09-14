@@ -91,6 +91,9 @@ class data_pre:
             return pd.concat([df1, df2], ignore_index=True)
 
     def get_pre_data_path(self):
+        if self.test:
+            dummy_path = os.path.join(data_path, 'pre-test', self.version)
+            return dummy_path, dummy_path
         traindata_path_pre_X = os.path.join(data_path, 'pre-X', self.version)
         traindata_path_pre_Y = os.path.join(data_path, 'pre-Y', self.version)
         os.makedirs(traindata_path_pre_X, exist_ok=True)
@@ -165,8 +168,12 @@ class data_pre:
             df["month"] = df["交易年月日"].dt.month
             df["weekday"] = df["交易年月日"].dt.weekday
 
-            X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
-            Y = pd.to_numeric(df["總價元"], errors="coerce")
+            if self.test:
+                X = df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
+                Y = None
+            else:
+                X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
+                Y = pd.to_numeric(df["總價元"], errors="coerce")
 
             binary_mapping = {"有": 1, "無": 0}
             for col in binary_features:
@@ -235,9 +242,13 @@ class data_pre:
             df["weekday"] = df["交易年月日"].dt.weekday
 
             df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
-
-            X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號"])
-            Y = pd.to_numeric(df["總價元"], errors="coerce")
+            
+            if self.test:
+                X = df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
+                Y = None
+            else:
+                X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
+                Y = pd.to_numeric(df["總價元"], errors="coerce")
 
             binary_mapping = {"有": 1, "無": 0}
             for col in binary_features:
@@ -311,9 +322,13 @@ class data_pre:
             df["交易筆棟數-土地"] = df["交易筆棟數"].str.extract(r"土地(\d+)").astype(int)
             df["交易筆棟數-建物"] = df["交易筆棟數"].str.extract(r"建物(\d+)").astype(int)
             df["交易筆棟數-車位"] = df["交易筆棟數"].str.extract(r"車位(\d+)").astype(int)
-
-            X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"])
-            Y = pd.to_numeric(df["總價元"], errors="coerce")
+            
+            if self.test:
+                X = df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"])
+                Y = None
+            else:
+                X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"])
+                Y = pd.to_numeric(df["總價元"], errors="coerce")
 
             binary_mapping = {"有": 1, "無": 0}
             for col in binary_features:
