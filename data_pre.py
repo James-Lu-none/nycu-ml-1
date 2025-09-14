@@ -14,6 +14,59 @@ data_path = './data'
 traindata_path = os.path.join(data_path, 'train-v2.xlsx')
 os.makedirs(data_path, exist_ok=True)
 
+floor_map = {
+    "一層": 1,
+    "二層": 2,
+    "三層": 3,
+    "四層": 4,
+    "五層": 5,
+    "六層": 6,
+    "七層": 7,
+    "八層": 8,
+    "九層": 9,
+    "十層": 10,
+    "十一層": 11,
+    "十二層": 12,
+    "十三層": 13,
+    "十四層": 14,
+    "十五層": 15,
+    "十六層": 16,
+    "十七層": 17,
+    "十八層": 18,
+    "十九層": 19,
+    "二十層": 20,
+    "二十一層": 21,
+    "二十二層": 22,
+    "二十三層": 23,
+    "二十四層": 24,
+    "二十五層": 25,
+    "二十六層": 26,
+    "二十七層": 27,
+    "二十八層": 28,
+    "二十九層": 29,
+    "三十層": 30,
+    "三十一層": 31,
+    "三十二層": 32,
+    "三十三層": 33,
+    "三十四層": 34,
+    "三十五層": 35,
+    "三十六層": 36,
+    "三十七層": 37,
+    "三十八層": 38,
+    "三十九層": 39,
+    "四十層": 40,
+    "四十一層": 41,
+    "四十二層": 42,
+    "四十三層": 43,
+    "四十四層": 44,
+    "四十五層": 45,
+    "四十六層": 46,
+    "四十七層": 47,
+    "四十八層": 48,
+    "四十九層": 49,
+    "五十層": 50,
+}
+
 class data_pre:
     def __init__(self):
         pass
@@ -26,6 +79,13 @@ class data_pre:
         month = int(roc_str[3:5])
         day = int(roc_str[5:7])
         return pd.to_datetime(f"{year}-{month}-{day}", errors="coerce")
+    
+    def map_floor(self, row):
+        row.str.strip()
+        if row["移轉層次"] == "全":
+            return int(row["總樓層數"])
+        else:
+            return floor_map.get(row["移轉層次"], np.nan)
 
     def preprocess_v1(self, nrows=None, reuse=True):
         X, Y = None, None
@@ -103,31 +163,37 @@ class data_pre:
         print("done.")
         return X, Y
     
-    def preprocess_v1(self, nrows=None, reuse=True):
+    def preprocess_v2(self, nrows=None, reuse=True):
         X, Y = None, None
+        version = "v2"
         numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
             "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
-            "車位移轉總面積平方公尺", "year", "month", "weekday"
+            "移轉層次", "總樓層數", "車位移轉總面積平方公尺", "year", "month", "weekday"
         ]
 
         categorical_features = [
             "鄉鎮市區", "交易標的", "都市土地使用分區", 
             "非都市土地使用分區", "非都市土地使用編定",
-            "移轉層次", "總樓層數", "建物型態", 
-            "主要用途", "主要建材", "車位類別", 
-            "建案名稱", "棟及號"
+            "建物型態", "主要用途", "主要建材", 
+            "車位類別"
         ]
 
         binary_features = ["建物現況格局-隔間", "有無管理組織"]
 
-        traindata_path_pre_X = os.path.join(data_path, 'pre-X_v1')
-        traindata_path_pre_Y = os.path.join(data_path, 'pre-Y_v1')
+        traindata_path_pre_X = os.path.join(data_path, 'pre-X', version)
+        traindata_path_pre_Y = os.path.join(data_path, 'pre-Y', version)
         os.makedirs(traindata_path_pre_X, exist_ok=True)
         os.makedirs(traindata_path_pre_Y, exist_ok=True)
 
         pre_X = os.path.join(traindata_path_pre_X, f"{nrows}")
         pre_Y = os.path.join(traindata_path_pre_Y, f"{nrows}")
+
+        if not reuse:
+            if os.path.exists(pre_X):
+                os.remove(pre_X)
+            if os.path.exists(pre_Y):
+                os.remove(pre_Y)
         if not os.path.exists(pre_X) or not os.path.exists(pre_Y) or not reuse:
             print("Loading data...")
             df = pd.read_excel(traindata_path, nrows=nrows)
@@ -140,7 +206,9 @@ class data_pre:
             df["month"] = df["交易年月日"].dt.month
             df["weekday"] = df["交易年月日"].dt.weekday
 
-            X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
+            df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
+
+            X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號"])
             Y = pd.to_numeric(df["總價元"], errors="coerce")
 
             binary_mapping = {"有": 1, "無": 0}
