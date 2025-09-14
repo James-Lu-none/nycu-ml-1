@@ -31,7 +31,6 @@ def get_model():
     match model_choice:
         case "xgboost":
             model = XGBRegressor(
-                n_estimators=1000,
                 n_jobs=-1,
                 tree_method='hist',
                 device='cuda'
@@ -61,8 +60,8 @@ def save_model(model):
             import joblib
             joblib.dump(model, f"{model_path}/regression-model-{nrows}-{timestamp}.joblib")
 
-data_pre = data_pre()
-X, Y = data_pre.preprocess_v3(nrows=nrows, reuse=reuse)
+data_pre = data_pre(test=False, nrows=nrows, reuse=reuse, version="v3")
+X, Y = data_pre.preprocess()
 print("X shape:", X.shape)
 print("Y shape:", Y.shape)
 
@@ -71,8 +70,8 @@ x_train, x_test, y_train, y_test = train_test_split(
 )
 
 param_dist = {
-    "n_estimators": [200, 500, 1000],
-    "max_depth": [3, 6, 9],
+    "n_estimators": [500, 1000],
+    "max_depth": [4, 6, 8],
     "learning_rate": [0.01, 0.05, 0.1],
 }
 
