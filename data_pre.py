@@ -1,19 +1,18 @@
 import pandas as pd
 
-def roc_to_ad(roc_str):
-    if pd.isna(roc_str):
+def roc_to_ad(roc_int):
+    if not str(roc_int).isdigit() or len(str(roc_int)) != 7:
         return pd.NaT
-    roc_str = str(roc_str).zfill(7)
-    roc_year = int(roc_str[:3]) + 1911
+    roc_str = str(int(roc_int)).zfill(7)
+    year = int(roc_str[:3]) + 1911
     month = int(roc_str[3:5])
     day = int(roc_str[5:7])
-    return pd.to_datetime(f"{roc_year}-{month}-{day}", errors="coerce")
+    return pd.to_datetime(f"{year}-{month}-{day}", errors="coerce")
 
 traindata_path = './train-v2.xlsx'
 
 df = pd.read_excel(traindata_path, nrows=30)
 df.columns = df.columns.str.strip()
-
 
 df["交易年月日"] = df["交易年月日"].apply(roc_to_ad)
 df["year"] = df["交易年月日"].dt.year
@@ -58,4 +57,4 @@ df["房廳衛總數"] = df["建物現況格局-房"] + df["建物現況格局-�
 # 樓層高層/低層 (binary feature)
 df["是否高樓層"] = (df["樓層比率"] > 0.5).astype(int)
 
-df.to_csv('./test-reindex-test-v2-pre.csv', index=False)
+df.to_csv('./train-v2-pre.csv', index=False)
