@@ -27,7 +27,7 @@ os.makedirs(model_path, exist_ok=True)
 
 data_pre = data_pre()
 
-X, Y = data_pre.preprocess(nrows=nrows, reuse=reuse)
+X, Y = data_pre.preprocess_v2(nrows=nrows, reuse=reuse)
 
 match model_choice:
     case "xgboost":
