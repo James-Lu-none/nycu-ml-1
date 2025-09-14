@@ -9,13 +9,14 @@ from xgboost import XGBRegressor
 import xgboost as xgb
 import numpy as np
 
-data_pre = data_pre()
-
-X, Y = data_pre.preprocess(300)
-
 model = None
 model_choice = "randomforest"
 model_path = "./model"
+nrows = 5000
+
+data_pre = data_pre()
+
+X, Y = data_pre.preprocess(nrows=nrows)
 
 match model_choice:
     case "xgboost":
