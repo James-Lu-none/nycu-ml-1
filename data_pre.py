@@ -10,7 +10,7 @@ from pandarallel import pandarallel
 
 pandarallel.initialize(progress_bar=True, nb_workers=os.cpu_count())
 
-data_path = './data'
+data_path = 'data'
 traindata_path = os.path.join(data_path, 'train-v2.xlsx')
 validdata_path = os.path.join(data_path, 'valid-v2.xlsx')
 os.makedirs(data_path, exist_ok=True)
@@ -88,12 +88,15 @@ class data_pre:
 
         pre_X = os.path.join(traindata_path_pre_X, f"{nrows}")
         pre_Y = os.path.join(traindata_path_pre_Y, f"{nrows}")
-
+        print(f"pre_X: {pre_X}")
+        print(f"pre_Y: {pre_Y}")
         if not reuse:
-            if os.path.exists(pre_X):
+            print("Removing previous preprocessed data...")
+            try:
                 os.remove(pre_X)
-            if os.path.exists(pre_Y):
                 os.remove(pre_Y)
+            except:
+                pass
         return pre_X, pre_Y
     
     def roc_to_ad(self, roc_int):
