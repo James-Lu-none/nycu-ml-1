@@ -2,7 +2,7 @@ from xgboost import XGBRegressor
 import pandas as pd
 import os
 import numpy as np
-import data_pre
+from data_pre import data_pre
 
 model_choice = "xgboost"
 output_path = "output"
@@ -10,7 +10,7 @@ model_path = "model"
 data_path = "data"
 
 testdata_path = os.path.join(data_path, "test-reindex-test-v2.1.xlsx")
-model_file = os.path.join(model_path, "xgboost-model-None-2024-06-19_09-52-01.json")
+model_file = os.path.join(model_path, "xgboost-model-None-2025-09-14T11-01-54.json")
 
 os.makedirs(output_path, exist_ok=True)
 os.makedirs(model_path, exist_ok=True)
@@ -29,13 +29,14 @@ def load_model(model_file):
             model = joblib.load(model_file)
     return model
 
-data_pre = data_pre(test=False, nrows=None, reuse=False, version="v3")
-X, Y = data_pre.preprocess()
+data_pre = data_pre(test=True, nrows=None, reuse=False, version="v3")
+X, _ = data_pre.preprocess()
 
 timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
 output_path = os.path.join(output_path, f"pred_{timestamp}.csv")
 
 model = load_model(model_file)
+print("X shape:", X.shape)
 Y = model.predict(X)
 print("Predicted Y shape:", Y.shape)
 pd.DataFrame(Y, columns=["predicted_price"]).to_csv(output_path, index=False)
