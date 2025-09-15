@@ -4,6 +4,11 @@
 
 !! in order to migitate feature_names mismatch, we have to append the vaild and training data below the test data to have the full feature parsed
 
+A. history/grid_xgboost_v4_2025-09-15T11-08-24.csv  "{'learning_rate': 0.1, 'max_depth': 20, 'n_estimators': 1000}"
+B. history/grid_xgboost_v4_2025-09-15T11-16-02.csv "{'learning_rate': 0.1, 'max_depth': 20, 'n_estimators': 100}"
+
+Apparently case B compare to A has less estimator and slightly lower R2 score, but the MAE score: A(13338667.7134) > B(13209208.0331)
+
 ## RandomForestRegressor
 
 ```
