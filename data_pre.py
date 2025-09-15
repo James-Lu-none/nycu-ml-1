@@ -153,6 +153,16 @@ class data_pre:
         else:
             return floor_map.get(row["移轉層次"], np.nan)
 
+    def filter_outliers(self, value, min_val=0, max_val=33):
+        try:
+            v = float(value)
+            if v.is_integer() and min_val <= v <= max_val:
+                return int(v)
+            else:
+                return np.nan
+        except (ValueError, TypeError):
+            return np.nan
+
     def preprocess(self):
         if self.version == "v1":
             return self.preprocess_v1()
@@ -441,6 +451,14 @@ class data_pre:
             df["交易筆棟數-土地"] = df["交易筆棟數"].str.extract(r"土地(\d+)").astype(int)
             df["交易筆棟數-建物"] = df["交易筆棟數"].str.extract(r"建物(\d+)").astype(int)
             df["交易筆棟數-車位"] = df["交易筆棟數"].str.extract(r"車位(\d+)").astype(int)
+            
+
+            df["建物現況格局-房"] = df["建物現況格局-房"].parallel_apply(self.filter_outliers(min_val=0, max_val=33))
+            df = df.dropna(subset=["建物現況格局-房"]).reset_index(drop=True)
+            df["建物現況格局-廳"] = df["建物現況格局-廳"].parallel_apply(self.filter_outliers(min_val=0, max_val=11))
+            df = df.dropna(subset=["建物現況格局-廳"]).reset_index(drop=True)
+            df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers(min_val=0, max_val=11))
+            df = df.dropna(subset=["建物現況格局-衛"]).reset_index(drop=True)
             
             if self.test:
                 X = df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"])
