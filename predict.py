@@ -11,9 +11,11 @@ class predict:
         self.output_path = "output"
         self.model_path = "model"
         self.data_path = "data"
+
+        os.makedirs(self.output_path, exist_ok=True)
         
         self.model = model
-        self.model_file = model_file
+        self.model_file = os.path.join(self.model_path, model_file)
         self.testdata_path = os.path.join(self.data_path, "test-reindex-test-v2.1.xlsx")
         
 
@@ -43,3 +45,9 @@ class predict:
         })
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
         Y.to_csv(os.path.join(self.output_path, f"pred_{timestamp}.csv"), index=False)
+
+if __name__ == "__main__":
+    model_file = "randomforest-model-None-2025-09-14T18-20-28.joblib"
+    predictor = predict(model_choice="randomforest", model_file=model_file)
+    predictor.load_model()
+    predictor.run()
