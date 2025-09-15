@@ -23,13 +23,14 @@ os.makedirs(model_path, exist_ok=True)
 os.makedirs(results_path, exist_ok=True)
 
 class train:
-    def __init__(self, nrows=None, reuse=False):
+    def __init__(self, nrows=None, reuse=False, version="v4"):
         self.model = None
         self.model_choice = "xgboost"
         self.param_dist = None
         self.nrows = nrows
         self.reuse = reuse
-        self.data_pre = data_pre(test=False, nrows=self.nrows, reuse=self.reuse, version="v4")
+        self.version = version
+        self.data_pre = data_pre(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version)
 
     def get_model(self):
         match self.model_choice:
@@ -100,7 +101,7 @@ class train:
         r2 = r2_score(Y_test, Y_pred)
         print(f"Test R²: {r2}")
 
-        predictor = predict(model = grid_search.best_estimator_, model_choice=self.model_choice)
+        predictor = predict(model = grid_search.best_estimator_, model_choice=self.model_choice, version=self.version)
         predictor.run()
 
 if __name__ == "__main__":
@@ -113,5 +114,5 @@ if __name__ == "__main__":
     reuse = args.reuse
     if nrows == -1:
         nrows = None
-    trainer = train(nrows=nrows, reuse=reuse)
+    trainer = train(nrows=nrows, reuse=reuse, version="v4")
     trainer.run()
