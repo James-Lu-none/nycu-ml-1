@@ -5,12 +5,14 @@ import numpy as np
 from data_pre import data_pre
 
 class predict:
-    def __init__(self, model_choice="xgboost", model=None, model_file=None):
-        self.data_pre = data_pre(test=True, nrows=None, reuse=False, version="v3")
+    def __init__(self, model_choice="xgboost", model=None, model_file=None, version="v4"):
+        self.version = version
         self.model_choice = model_choice
         self.output_path = "output"
         self.model_path = "model"
         self.data_path = "data"
+
+        self.data_pre = data_pre(test=True, nrows=None, reuse=False, version=self.version)
         self.testdata_path = os.path.join(self.data_path, "test-reindex-test-v2.1.xlsx")
         self.model = None
         self.model_file = None
@@ -41,9 +43,9 @@ class predict:
             "總價元": Y
         })
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
-        Y.to_csv(os.path.join(self.output_path, f"pred_{timestamp}.csv"), index=False)
+        Y.to_csv(os.path.join(self.output_path, f"pred_{self.version}_{timestamp}.csv"), index=False)
 
 if __name__ == "__main__":
-    model_file = "randomforest-model-1000-2025-09-15T03-11-47.joblib"
-    predictor = predict(model_choice="randomforest", model_file=model_file)
+    model_file = "xgboost-model-None-2025-09-15T05-28-27.joblib"
+    predictor = predict(model_choice="randomforest", model_file=model_file, version="v4")
     predictor.run()

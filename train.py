@@ -65,7 +65,7 @@ class train:
 
     def save_model(self, model):
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
-        model_filename = f"{self.model_choice}-model-{self.nrows}-{timestamp}.joblib"
+        model_filename = f"{self.model_choice}-{self.version}-{self.nrows}-{timestamp}.joblib"
         joblib.dump(model, os.path.join(model_path, model_filename))
 
     def run(self):
