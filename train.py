@@ -12,6 +12,7 @@ from predict import predict
 from sklearn.model_selection import train_test_split, GridSearchCV, KFold
 from sklearn.metrics import make_scorer, mean_absolute_error, mean_squared_error, r2_score
 from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LinearRegression
 from xgboost import XGBRegressor
 
 model_path = "./model"
@@ -56,8 +57,8 @@ class train:
                 self.param_dist = {
                     "fit_intercept": [True, False],
                 }
-                from sklearn.linear_model import LinearRegression
                 self.model = LinearRegression(
+                    positive=True,
                     n_jobs=-1
                 )
 
