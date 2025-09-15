@@ -2,13 +2,14 @@ import matplotlib.pyplot as plt
 import os
 import pandas as pd
 import numpy as np
-
+import seaborn as sns
+import matplotlib.pyplot as plt
 class visualization:
     def __init__(self):
         self.best_output_path = 'history/best.csv'
         self.pred_output_path = 'output/'
         self.images_path = 'image/'
-
+        self.data_path = 'data/'
         self.best_output_pd = pd.read_csv(self.best_output_path)
         os.makedirs(self.images_path, exist_ok=True)
 
@@ -53,10 +54,66 @@ class visualization:
         plt.tight_layout()
         plt.savefig(os.path.join(self.images_path, f'output_{version}.png'))
         plt.show()
+    
+    def plot_correlation(self, version=None):
+        X_cols = [
+            "num__土地移轉總面積平方公尺","num__建物移轉總面積平方公尺","num__建物現況格局-房","num__建物現況格局-廳","num__建物現況格局-衛","num__移轉層次","num__總樓層數","num__車位移轉總面積平方公尺","num__year","num__month","num__weekday","num__交易筆棟數-土地","num__交易筆棟數-建物","num__交易筆棟數-車位"
+        ]
+        Y_col = '總價元'
+        if version is None:
+            print("Version must be specified for correlation plot.")
+            return
+        X = pd.read_csv(os.path.join(self.data_path, "pre-X/", f"{version}/", "None"))
+        Y = pd.read_csv(os.path.join(self.data_path, "pre-Y/", f"{version}/", "None"))
+        df = pd.concat([X, Y], axis=1)
+        # only take n rows
+        df = df.sample(n=min(1000, len(df)), random_state=42)
+        corr_matrix = df[X_cols + [Y_col]].corr()
+
+        plt.figure(figsize=(8, 6))
+        sns.heatmap(corr_matrix, annot=True, cmap="coolwarm", vmin=-1, vmax=1)
+        plt.title("Correlation Heatmap")
+        plt.savefig(os.path.join(self.images_path, f'correlation_{version}_XtoX.png'))
+        plt.show()
+        plt.clf()
+
+        feature_corr = df[X_cols].corrwith(df[Y_col]).sort_values(ascending=False)
+        plt.figure(figsize=(10, 6))
+        feature_corr.plot(kind='bar', color='skyblue', edgecolor='black')
+        plt.title(f"Correlation of Features with {Y_col}")
+        plt.ylabel("Pearson Correlation")
+        plt.xlabel("Features")
+        plt.xticks(rotation=45, ha='right')
+        plt.grid(axis='y', linestyle='--', alpha=0.7)
+        plt.tight_layout()
+        plt.savefig(os.path.join(self.images_path, f'correlation_{version}_XtoY.png'))
+        plt.show()
+        plt.clf()
+
+        n_features = len(X_cols)
+        n_cols = 3  # number of columns in the grid
+        n_rows = (n_features + n_cols - 1) // n_cols  # compute required rows
+
+        plt.figure(figsize=(5 * n_cols, 4 * n_rows))
+
+        for i, col in enumerate(X_cols, 1):
+            plt.subplot(n_rows, n_cols, i)
+            plt.scatter(df[col], df[Y_col], alpha=0.5)
+            plt.title(f"{col} vs {Y_col}")
+            plt.xlabel(col)
+            plt.ylabel(Y_col)
+
+        plt.tight_layout()
+        plt.savefig(os.path.join(self.images_path, f'correlation_{version}_XtoY_scatter.png'))
+        plt.show()
+        plt.clf()
+                
 
 if __name__ == "__main__":
     visualizer = visualization()
     visualizer.plot_output(version="v4")
     visualizer.plot_output(version="v3")
     visualizer.plot_output(version="")
+    visualizer.plot_correlation(version="v3")
+    visualizer.plot_correlation(version="v4")
     visualizer.plot_best_output()
