@@ -312,7 +312,7 @@ class data_pre:
         print("done.")
         return X, Y
 
-    def preprocess_v3(self, nrows=None, reuse=True):
+    def preprocess_v3(self):
         X, Y = None, None
         pre_X, pre_Y = self.get_pre_data_path()
 
@@ -388,6 +388,10 @@ class data_pre:
                 mask = (Y != 0).squeeze()   # make sure it's a boolean Series
                 X = X[mask]
                 Y = Y[mask]
+
+                if self.nrows is not None:
+                    X = X.sample(n=self.nrows, random_state=42)
+                    Y = Y.sample(n=self.nrows, random_state=42)
 
                 X.to_csv(pre_X, index=False)
                 Y.to_csv(pre_Y, index=False)
