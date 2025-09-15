@@ -14,6 +14,7 @@ import argparse
 from sklearn.model_selection import GridSearchCV, KFold
 from sklearn.metrics import r2_score
 import pandas as pd
+import joblib
 
 model_path = "./model"
 results_path = "./results"
@@ -24,7 +25,7 @@ os.makedirs(results_path, exist_ok=True)
 class train:
     def __init__(self, nrows=None, reuse=False):
         self.model = None
-        self.model_choice = "randomforest"
+        self.model_choice = "xgboost"
         self.param_dist = None
         self.nrows = nrows
         self.reuse = reuse
@@ -58,17 +59,10 @@ class train:
                     n_jobs=-1
                 )
 
-    def save_model(self):
+    def save_model(self, model):
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
-        match self.model_choice:
-            case "xgboost":
-                self.model.save_model(f"{model_path}/xgboost-model-{self.nrows}-{timestamp}.json")
-            case "randomforest":
-                import joblib
-                joblib.dump(self.model, f"{model_path}/randomforest-model-{self.nrows}-{timestamp}.joblib")
-            case "regression":
-                import joblib
-                joblib.dump(self.model, f"{model_path}/regression-model-{self.nrows}-{timestamp}.joblib")
+        model_filename = f"{self.model_choice}-model-{self.nrows}-{timestamp}.joblib"
+        joblib.dump(model, os.path.join(model_path, model_filename))
 
     def run(self):
         self.X, self.Y = self.data_pre.preprocess()
@@ -92,7 +86,7 @@ class train:
 
         print("Best parameters:", grid_search.best_params_)
         print("Best CV R²:", grid_search.best_score_)
-        self.save_model()
+        self.save_model(grid_search.best_estimator_)
 
         results_df = pd.DataFrame(grid_search.cv_results_)
         sorted_results = results_df.sort_values('mean_test_score', ascending=False)

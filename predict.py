@@ -25,16 +25,8 @@ class predict:
             raise ValueError("Either model_file or model must be provided.")
 
     def load_model(self):
-        match self.model_choice:
-            case "xgboost":
-                self.model = XGBRegressor()
-                self.model.load_model(self.model_file)
-            case "randomforest":
-                import joblib
-                self.model = joblib.load(self.model_file)
-            case "regression":
-                import joblib
-                self.model = joblib.load(self.model_file)
+        import joblib
+        self.model = joblib.load(self.model_file)
 
     def run(self):
         X, _ = self.data_pre.preprocess()
@@ -52,6 +44,6 @@ class predict:
         Y.to_csv(os.path.join(self.output_path, f"pred_{timestamp}.csv"), index=False)
 
 if __name__ == "__main__":
-    model_file = "randomforest-model-None-2025-09-14T18-20-28.joblib"
+    model_file = "randomforest-model-1000-2025-09-15T03-11-47.joblib"
     predictor = predict(model_choice="randomforest", model_file=model_file)
     predictor.run()
