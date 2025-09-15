@@ -70,7 +70,7 @@ floor_map = {
 }
 
 class data_pre:
-    def __init__(self, test=False, nrows=None, reuse=True, version="v1") -> None:
+    def __init__(self, test=False, nrows=None, reuse=True, version=None) -> None:
         self.test = test
         self.nrows = nrows
         self.reuse = reuse

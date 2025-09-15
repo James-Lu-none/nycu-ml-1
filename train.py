@@ -21,9 +21,9 @@ os.makedirs(model_path, exist_ok=True)
 os.makedirs(results_path, exist_ok=True)
 
 class train:
-    def __init__(self, nrows=None, reuse=False, version="v4"):
+    def __init__(self, nrows=None, reuse=False, version=None):
         self.model = None
-        self.model_choice = "xgboost"
+        self.model_choice = "randomforest"
         self.param_dist = None
         self.nrows = nrows
         self.reuse = reuse
@@ -35,7 +35,7 @@ class train:
             case "xgboost":
                 self.param_dist = {
                     "n_estimators": [100],
-                    "max_depth": [10, 20],
+                    "max_depth": [5, 6, 7],
                     "learning_rate": [0.1],
                 }
                 self.X = cupy.array(self.X)
@@ -121,5 +121,5 @@ if __name__ == "__main__":
     reuse = args.reuse
     if nrows == -1:
         nrows = None
-    trainer = train(nrows=nrows, reuse=reuse, version="v4")
+    trainer = train(nrows=nrows, reuse=reuse, version="v3")
     trainer.run()

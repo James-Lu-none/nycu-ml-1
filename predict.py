@@ -5,7 +5,7 @@ import numpy as np
 from data_pre import data_pre
 
 class predict:
-    def __init__(self, model_choice="xgboost", model=None, model_file=None, version="v4"):
+    def __init__(self, model_choice="xgboost", model=None, model_file=None, version=None):
         self.version = version
         self.model_choice = model_choice
         self.output_path = "output"
