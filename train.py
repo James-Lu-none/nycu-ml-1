@@ -16,6 +16,8 @@ from sklearn.metrics import r2_score
 import pandas as pd
 import joblib
 import cupy
+from sklearn.model_selection import GridSearchCV
+from sklearn.metrics import make_scorer, mean_absolute_error, mean_squared_error, r2_score
 
 model_path = "./model"
 results_path = "./results"
@@ -78,10 +80,17 @@ class train:
 
         X_train, X_test, Y_train, Y_test = train_test_split(self.X, self.Y, test_size=0.2, random_state=42)
         cv_strategy = KFold(n_splits=5, shuffle=True, random_state=42)
+
+        scoring = {
+            'MAE': make_scorer(mean_absolute_error),
+            'MSE': make_scorer(mean_squared_error),
+            'R2': 'r2'
+        }
         grid_search = GridSearchCV(
             estimator=self.model,
             param_grid=self.param_dist,
-            scoring="r2",
+            scoring=scoring,
+            refit='MAE',
             cv=cv_strategy,
             verbose=2,
         )
