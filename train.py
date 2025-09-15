@@ -29,7 +29,7 @@ class train:
         self.param_dist = None
         self.nrows = nrows
         self.reuse = reuse
-        self.data_pre = data_pre(test=False, nrows=self.nrows, reuse=self.reuse, version="v3")
+        self.data_pre = data_pre(test=False, nrows=self.nrows, reuse=self.reuse, version="v4")
 
     def get_model(self):
         match self.model_choice:
@@ -54,6 +54,9 @@ class train:
                     verbose=2
                 )
             case "regression":
+                self.param_dist = {
+                    "fit_intercept": [True, False],
+                }
                 from sklearn.linear_model import LinearRegression
                 self.model = LinearRegression(
                     n_jobs=-1
