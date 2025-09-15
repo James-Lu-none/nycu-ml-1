@@ -98,7 +98,8 @@ class train:
         grid_search.fit(X_train, Y_train)
 
         print("Best parameters:", grid_search.best_params_)
-        print("Best CV R²:", grid_search.best_score_)
+        print("Best CV MAE score:", grid_search.best_score_)
+        print("Best R2 score:", grid_search.cv_results_['mean_test_R2'][grid_search.best_index_])
         self.save_model(grid_search.best_estimator_)
 
         results_df = pd.DataFrame(grid_search.cv_results_)
@@ -107,8 +108,10 @@ class train:
         sorted_results.to_csv(os.path.join(results_path, f'grid_search_results_{self.version}_{timestamp}.csv'), index=False)
 
         Y_pred = grid_search.best_estimator_.predict(X_test)
+        mae = mean_absolute_error(Y_test, Y_pred)
         r2 = r2_score(Y_test, Y_pred)
-        print(f"Test R²: {r2}")
+        print(f"Test R2: {r2}")
+        print(f"Test MAE: {mae}")
 
         predictor = predict(model = grid_search.best_estimator_, model_choice=self.model_choice, version=self.version)
         predictor.run()
