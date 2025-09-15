@@ -1,23 +1,18 @@
-# training data: ./train-v2.xlsx
-# testing data: ./test-reindex-test-v2.xlsx
-# validation data: ./valid-v2.xlsx
 import os
+import argparse
+import joblib
+
+import numpy as np
+import pandas as pd
+import cupy
+
 from data_pre import data_pre
 from predict import predict
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
+
+from sklearn.model_selection import train_test_split, GridSearchCV, KFold
+from sklearn.metrics import make_scorer, mean_absolute_error, mean_squared_error, r2_score
 from sklearn.ensemble import RandomForestRegressor
 from xgboost import XGBRegressor
-import xgboost as xgb
-import numpy as np
-import argparse
-from sklearn.model_selection import GridSearchCV, KFold
-from sklearn.metrics import r2_score
-import pandas as pd
-import joblib
-import cupy
-from sklearn.model_selection import GridSearchCV
-from sklearn.metrics import make_scorer, mean_absolute_error, mean_squared_error, r2_score
 
 model_path = "./model"
 results_path = "./results"
@@ -110,9 +105,9 @@ class train:
         Y_pred = grid_search.best_estimator_.predict(X_test)
         mae = mean_absolute_error(Y_test, Y_pred)
         r2 = r2_score(Y_test, Y_pred)
-        print(f"Test R2: {r2}")
         print(f"Test MAE: {mae}")
-
+        print(f"Test R2: {r2}")
+        
         predictor = predict(model = grid_search.best_estimator_, model_choice=self.model_choice, version=self.version)
         predictor.run()
 
