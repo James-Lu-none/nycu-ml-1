@@ -45,7 +45,7 @@ class train:
                 )
             case "randomforest":
                 self.param_dist = {
-                    "n_estimators": [50],
+                    "n_estimators": [100],
                 }
                 # self.Y = self.Y['總價元'].tolist()
                 self.model = RandomForestRegressor(
