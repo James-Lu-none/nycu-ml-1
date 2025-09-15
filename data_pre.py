@@ -8,7 +8,7 @@ import numpy as np
 import os
 from pandarallel import pandarallel
 
-pandarallel.initialize(progress_bar=True, nb_workers=os.cpu_count())
+pandarallel.initialize(progress_bar=False, nb_workers=os.cpu_count())
 
 data_path = 'data'
 traindata_path = os.path.join(data_path, 'train-v2.xlsx')
