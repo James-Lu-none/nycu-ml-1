@@ -102,7 +102,7 @@ class train:
         self.save_model(grid_search.best_estimator_)
 
         results_df = pd.DataFrame(grid_search.cv_results_)
-        sorted_results = results_df.sort_values('mean_test_score', ascending=False)
+        sorted_results = results_df.sort_values('mean_test_MAE', ascending=True)
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
         sorted_results.to_csv(os.path.join(results_path, f'grid_search_results_{self.version}_{timestamp}.csv'), index=False)
 
