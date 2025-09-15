@@ -446,20 +446,25 @@ class data_pre:
             df["month"] = df["交易年月日"].dt.month
             df["weekday"] = df["交易年月日"].dt.weekday
 
-            df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
-
             df["交易筆棟數-土地"] = df["交易筆棟數"].str.extract(r"土地(\d+)").astype(int)
             df["交易筆棟數-建物"] = df["交易筆棟數"].str.extract(r"建物(\d+)").astype(int)
             df["交易筆棟數-車位"] = df["交易筆棟數"].str.extract(r"車位(\d+)").astype(int)
             
+            df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
+            df["建物現況格局-房"] = df["建物現況格局-房"].parallel_apply(self.filter_outliers,min_val=0, max_val=33)
+            df["建物現況格局-廳"] = df["建物現況格局-廳"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
+            df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
+            df = df.dropna(subset=["移轉層次","建物現況格局-房","建物現況格局-廳","建物現況格局-衛"]).reset_index(drop=True)
 
-            df["建物現況格局-房"] = df["建物現況格局-房"].parallel_apply(self.filter_outliers(min_val=0, max_val=33))
-            df = df.dropna(subset=["建物現況格局-房"]).reset_index(drop=True)
-            df["建物現況格局-廳"] = df["建物現況格局-廳"].parallel_apply(self.filter_outliers(min_val=0, max_val=11))
-            df = df.dropna(subset=["建物現況格局-廳"]).reset_index(drop=True)
-            df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers(min_val=0, max_val=11))
-            df = df.dropna(subset=["建物現況格局-衛"]).reset_index(drop=True)
-            
+            # debug = pd.DataFrame({
+            #     "建物現況格局-衛": df["建物現況格局-衛"],
+            #     "建物現況格局-廳": df["建物現況格局-廳"],
+            #     "建物現況格局-房": df["建物現況格局-房"],
+            #     "移轉層次": df["移轉層次"],
+            #     "總價元": Y
+            # })
+            # debug.to_csv("debug.csv", index=False)
+
             if self.test:
                 X = df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"])
                 Y = None
