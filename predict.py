@@ -33,6 +33,10 @@ class predict:
     def run(self):
         X, _ = self.data_pre.preprocess()
         print("X shape:", X.shape)
+        
+        if self.model_choice == "xgboost":
+            import cupy
+            X = cupy.array(X)
 
         Y = self.model.predict(X)
         print("Predicted Y shape:", Y.shape)
