@@ -11,13 +11,18 @@ class predict:
         self.output_path = "output"
         self.model_path = "model"
         self.data_path = "data"
-
+        self.testdata_path = os.path.join(self.data_path, "test-reindex-test-v2.1.xlsx")
+        self.model = None
+        self.model_file = None
         os.makedirs(self.output_path, exist_ok=True)
         
-        self.model = model
-        self.model_file = os.path.join(self.model_path, model_file)
-        self.testdata_path = os.path.join(self.data_path, "test-reindex-test-v2.1.xlsx")
-        
+        if model is not None:
+            self.model = model
+        elif model_file is not None:
+            self.model_file = os.path.join(self.model_path, model_file)
+            self.load_model()
+        else:
+            raise ValueError("Either model_file or model must be provided.")
 
     def load_model(self):
         match self.model_choice:
@@ -49,5 +54,4 @@ class predict:
 if __name__ == "__main__":
     model_file = "randomforest-model-None-2025-09-14T18-20-28.joblib"
     predictor = predict(model_choice="randomforest", model_file=model_file)
-    predictor.load_model()
     predictor.run()
