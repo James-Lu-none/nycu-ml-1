@@ -15,6 +15,7 @@ from sklearn.model_selection import GridSearchCV, KFold
 from sklearn.metrics import r2_score
 import pandas as pd
 import joblib
+import cupy
 
 model_path = "./model"
 results_path = "./results"
@@ -40,8 +41,8 @@ class train:
                     "max_depth": [6],
                     "learning_rate": [0.1],
                 }
+                self.X = cupy.array(self.X)
                 self.model = XGBRegressor(
-                    n_jobs=-1,
                     tree_method='hist',
                     device='cuda'
                 )
@@ -83,7 +84,6 @@ class train:
             scoring="r2",
             cv=cv_strategy,
             verbose=2,
-            n_jobs=-1
         )
 
         grid_search.fit(X_train, Y_train)
