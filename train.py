@@ -34,8 +34,8 @@ class train:
         match self.model_choice:
             case "xgboost":
                 self.param_dist = {
-                    "n_estimators": [500],
-                    "max_depth": [6],
+                    "n_estimators": [100],
+                    "max_depth": [10, 20],
                     "learning_rate": [0.1],
                 }
                 self.X = cupy.array(self.X)
@@ -77,8 +77,8 @@ class train:
         cv_strategy = KFold(n_splits=5, shuffle=True, random_state=42)
 
         scoring = {
-            'MAE': make_scorer(mean_absolute_error),
-            'MSE': make_scorer(mean_squared_error),
+            'MAE': make_scorer(mean_absolute_error, greater_is_better=False),
+            'MSE': make_scorer(mean_squared_error, greater_is_better=False),
             'R2': 'r2'
         }
         grid_search = GridSearchCV(
@@ -100,7 +100,7 @@ class train:
         results_df = pd.DataFrame(grid_search.cv_results_)
         sorted_results = results_df.sort_values('mean_test_MAE', ascending=True)
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
-        sorted_results.to_csv(os.path.join(results_path, f'grid_search_results_{self.version}_{timestamp}.csv'), index=False)
+        sorted_results.to_csv(os.path.join(results_path, f'grid_{self.model_choice}_{self.version}_{timestamp}.csv'), index=False)
 
         Y_pred = grid_search.best_estimator_.predict(X_test)
         mae = mean_absolute_error(Y_test, Y_pred)
