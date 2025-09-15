@@ -95,7 +95,7 @@ class train:
         results_df = pd.DataFrame(grid_search.cv_results_)
         sorted_results = results_df.sort_values('mean_test_score', ascending=False)
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
-        sorted_results.to_csv(os.path.join(results_path, f'grid_search_results_{timestamp}.csv'), index=False)
+        sorted_results.to_csv(os.path.join(results_path, f'grid_search_results_{self.version}_{timestamp}.csv'), index=False)
 
         Y_pred = grid_search.best_estimator_.predict(X_test)
         r2 = r2_score(Y_test, Y_pred)
