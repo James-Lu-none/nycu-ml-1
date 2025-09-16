@@ -35,9 +35,9 @@ class train:
         match self.model_choice:
             case "xgboost":
                 self.param_dist = {
-                    "n_estimators": [100],
-                    "max_depth": [5, 6, 7],
-                    "learning_rate": [0.1],
+                    "n_estimators": [500],
+                    "max_depth": [30],
+                    "learning_rate": [0.05],
                 }
                 self.X = cupy.array(self.X)
                 self.model = XGBRegressor(
