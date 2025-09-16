@@ -238,6 +238,7 @@ class preprocess:
                 print("saving preprocessed data...")
                 feature_names = preprocessor.get_feature_names_out()
                 X = pd.DataFrame(X.toarray(), columns=feature_names)
+                Y = pd.DataFrame(Y, columns=["總價元"])
                 X.to_csv(self.pre_X, index=False)
                 Y.to_csv(self.pre_Y, index=False)
         if not self.keep_feature_names:
