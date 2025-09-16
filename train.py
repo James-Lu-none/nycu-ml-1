@@ -22,9 +22,9 @@ os.makedirs(model_path, exist_ok=True)
 os.makedirs(results_path, exist_ok=True)
 
 class train:
-    def __init__(self, nrows=None, reuse=False, version=None):
+    def __init__(self, model_choice=None, nrows=None, reuse=False, version=None):
         self.model = None
-        self.model_choice = "randomforest"
+        self.model_choice = model_choice
         self.param_dist = None
         self.nrows = nrows
         self.reuse = reuse
@@ -115,14 +115,16 @@ class train:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--nrows", type=int, default=-1, help="number of rows to read from training data")
-    parser.add_argument("--reuse", type=bool, default=False, help="reuse previous preprocessed data")
-    parser.add_argument("--version", type=str, help="data version to use")
+    parser.add_argument("--reuse", type=bool, required=True, help="reuse previous preprocessed data")
+    parser.add_argument("--model_choice", type=str, required=True, help="model choice: xgboost, randomforest, regression")
+    parser.add_argument("--version", type=str, required=True, help="data version to use")
     args = parser.parse_args()
 
     nrows = args.nrows
     reuse = args.reuse
+    model_choice = args.model_choice
     version = args.version
     if nrows == -1:
         nrows = None
-    trainer = train(nrows=nrows, reuse=reuse, version=version)
+    trainer = train(model_choice=model_choice, nrows=nrows, reuse=reuse, version=version)
     trainer.run()
