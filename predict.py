@@ -40,6 +40,7 @@ class predict:
 
         Y = self.model.predict(X)
         print("Predicted Y shape:", Y.shape)
+        Y = np.maximum(0, Y)
 
         dftest = pd.read_excel(self.testdata_path)
         Y = pd.DataFrame({
