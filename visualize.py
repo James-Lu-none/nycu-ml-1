@@ -134,7 +134,12 @@ if __name__ == "__main__":
     if nrows == -1:
         nrows = None
 
-    visualizer_v3 = visualization(nrows=nrows, reuse=True, version="v3")
+    visualizer_v2 = visualization(nrows=nrows, reuse=reuse, version="v2")
+    visualizer_v2.plot_output()
+    visualizer_v2.plot_correlation()
+    visualizer_v2.plot_best_output()
+
+    visualizer_v3 = visualization(nrows=nrows, reuse=reuse, version="v3")
     visualizer_v3.plot_output()
     visualizer_v3.plot_correlation()
     visualizer_v3.plot_best_output()
