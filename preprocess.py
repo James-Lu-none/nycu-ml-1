@@ -215,6 +215,7 @@ class preprocess:
                 X = df
                 X = preprocessor.fit_transform(X)
                 X = X[:self.testdata_len]
+                X = pd.DataFrame(X.toarray())
                 Y = None
             else:
                 X = df.drop(columns=["總價元"])
@@ -236,7 +237,11 @@ class preprocess:
                 X.to_csv(self.pre_X, index=False)
                 Y.to_csv(self.pre_Y, index=False)
         if not self.keep_feature_names:
+            print("Dropping feature names...")
             X.columns = [str(i) for i in range(X.shape[1])]
+        print("type of X:", type(X))
+        print("type of Y:", type(Y))
+        print("X and Y should be <class 'pandas.core.frame.DataFrame'>")
         return X, Y
         
     def preprocess_v1(self):
