@@ -5,6 +5,8 @@ import numpy as np
 import seaborn as sns
 import matplotlib.font_manager as fm
 from matplotlib import rcParams
+from preprocess import preprocess
+import argparse
 
 font_path = None
 for font in fm.findSystemFonts():
@@ -15,12 +17,17 @@ font_prop = fm.FontProperties(fname=font_path)
 rcParams['font.family'] = font_prop.get_name()
 
 class visualization:
-    def __init__(self):
+    def __init__(self, nrows=None, reuse=False, version=None):
         self.best_output_path = 'history/best.csv'
         self.pred_output_path = 'output/'
         self.images_path = 'image/'
         self.data_path = 'data/'
+        self.version = version
+        self.nrows = nrows
+        self.reuse = reuse
         self.best_output_pd = pd.read_csv(self.best_output_path)
+        self.preprocessor = preprocess(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version)
+    
         os.makedirs(self.images_path, exist_ok=True)
 
     def plot_best_output(self):
@@ -33,17 +40,17 @@ class visualization:
         plt.savefig(os.path.join(self.images_path, 'best_output.png'))
         plt.show()
 
-    def plot_output(self,version=None):
+    def plot_output(self):
         # X: df[編號], Y: df[總價元]
         # self.pred_output_path
         files = [
             os.path.join(self.pred_output_path, f)
             for f in os.listdir(self.pred_output_path)
-            if f.endswith(".csv") and f.startswith(f"pred_{version}")
+            if f.endswith(".csv") and f.startswith(f"pred_{self.version}")
         ]
         n_files = len(files)
         if n_files == 0:
-            print(f"No prediction files found for version {version}")
+            print(f"No prediction files found for version {self.version}")
             return
 
         fig, axes = plt.subplots(n_files, 1, figsize=(12, 6 * n_files), sharex=True)
@@ -61,15 +68,11 @@ class visualization:
             ax.legend()
 
         plt.tight_layout()
-        plt.savefig(os.path.join(self.images_path, f'output_{version}.png'))
+        plt.savefig(os.path.join(self.images_path, f'output_{self.version}.png'))
         plt.show()
     
-    def plot_correlation(self, version=None):
-        if version is None:
-            print("Version must be specified for correlation plot.")
-            return
-        X = pd.read_csv(os.path.join(self.data_path, "pre-X/", f"{version}/", "None"))
-        Y = pd.read_csv(os.path.join(self.data_path, "pre-Y/", f"{version}/", "None"))
+    def plot_correlation(self):        
+        X, Y = self.preprocessor.run()
         df = pd.concat([X, Y], axis=1)
         # only take n rows
         # df = df.sample(n=min(50000, len(df)), random_state=42)
@@ -94,7 +97,7 @@ class visualization:
         plt.figure(figsize=(20, 20))
         sns.heatmap(corr_matrix, annot=True, cmap="coolwarm", vmin=-1, vmax=1)
         plt.title("Correlation Heatmap")
-        plt.savefig(os.path.join(self.images_path, f'correlation_{version}_XtoX.png'))
+        plt.savefig(os.path.join(self.images_path, f'correlation_{self.version}_XtoX.png'))
         plt.show()
         plt.clf()
         
@@ -106,7 +109,7 @@ class visualization:
         plt.xticks(rotation=45, ha='right')
         plt.grid(axis='y', linestyle='--', alpha=0.7)
         plt.tight_layout()
-        plt.savefig(os.path.join(self.images_path, f'correlation_{version}_XtoY.png'))
+        plt.savefig(os.path.join(self.images_path, f'correlation_{self.version}_XtoY.png'))
         plt.show()
         plt.clf()
 
@@ -127,16 +130,28 @@ class visualization:
             plt.ylabel("總價元")
 
         plt.tight_layout()
-        plt.savefig(os.path.join(self.images_path, f'correlation_{version}_XtoY_scatter.png'))
+        plt.savefig(os.path.join(self.images_path, f'correlation_{self.version}_XtoY_scatter.png'))
         plt.show()
         plt.clf()
                 
 
 if __name__ == "__main__":
-    visualizer = visualization()
-    visualizer.plot_output(version="v4")
-    visualizer.plot_output(version="v3")
-    visualizer.plot_output(version="")
-    visualizer.plot_correlation(version="v3")
-    visualizer.plot_correlation(version="v4")
-    visualizer.plot_best_output()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--nrows", type=int, default=-1, help="number of rows to read from training data")
+    parser.add_argument("--reuse", type=bool, default=False, help="reuse previous preprocessed data")
+    args = parser.parse_args()
+
+    nrows = args.nrows
+    reuse = args.reuse
+    if nrows == -1:
+        nrows = None
+
+    visualizer_v3 = visualization(nrows=nrows, reuse=True, version="v3")
+    visualizer_v3.plot_output()
+    visualizer_v3.plot_correlation()
+    visualizer_v3.plot_best_output()
+
+    visualizer_v4 = visualization(nrows=nrows, reuse=reuse, version="v4")
+    visualizer_v4.plot_output()
+    visualizer_v4.plot_correlation()
+    visualizer_v4.plot_best_output()
