@@ -4,6 +4,18 @@ import pandas as pd
 import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
+import matplotlib.font_manager as fm
+import shutil
+import matplotlib
+
+font_path = None
+for font in fm.findSystemFonts():
+    if 'NotoSansCJK' in font or 'Noto Sans CJK' in font:
+        font_path = font
+        break
+font_prop = fm.FontProperties(fname=font_path)
+
+matplotlib.rcParams['font.family'] = font_prop.get_name()
 class visualization:
     def __init__(self):
         self.best_output_path = 'history/best.csv'
@@ -67,7 +79,7 @@ class visualization:
         Y = pd.read_csv(os.path.join(self.data_path, "pre-Y/", f"{version}/", "None"))
         df = pd.concat([X, Y], axis=1)
         # only take n rows
-        df = df.sample(n=min(1000, len(df)), random_state=42)
+        df = df.sample(n=min(5000, len(df)), random_state=42)
         corr_matrix = df[X_cols + [Y_col]].corr()
 
         plt.figure(figsize=(8, 6))
