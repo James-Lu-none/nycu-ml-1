@@ -72,7 +72,8 @@ class visualization:
         Y = pd.read_csv(os.path.join(self.data_path, "pre-Y/", f"{version}/", "None"))
         df = pd.concat([X, Y], axis=1)
         # only take n rows
-        df = df.sample(n=min(50000, len(df)), random_state=42)
+        # df = df.sample(n=min(50000, len(df)), random_state=42)
+        print(f"Data shape for correlation: {df.shape}")
         X_all_col = X.columns.tolist()
 
         non_constant_cols = []
