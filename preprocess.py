@@ -77,6 +77,9 @@ class preprocess:
         self.reuse = reuse
         self.version = version
 
+        self.data = None
+        self.pre_X = None
+        self.pre_Y = None
         self.testdata_len = None
         self.traindata_len = None
         self.validdata_len = None
@@ -129,13 +132,6 @@ class preprocess:
         pre_Y = os.path.join(traindata_path_pre_Y, f"{self.nrows}")
         print(f"pre_X: {pre_X}")
         print(f"pre_Y: {pre_Y}")
-        if not self.reuse:
-            print("Removing previous preprocessed data...")
-            try:
-                os.remove(pre_X)
-                os.remove(pre_Y)
-            except:
-                pass
         return pre_X, pre_Y
     
     def roc_to_ad(self, roc_int):
@@ -165,6 +161,18 @@ class preprocess:
             return np.nan
 
     def run(self):
+        self.pre_X, self.pre_Y = self.get_pre_data_path()
+        if self.reuse:
+            print("Loading preprocessed data...")
+            X = pd.read_csv(self.pre_X)
+            Y = pd.read_csv(self.pre_Y)
+            self.data = pd.concat([X, Y], axis=1)
+        else:
+            print("Removing previous preprocessed data...")
+            os.remove(self.pre_X)
+            os.remove(self.pre_Y)
+            self.data = self.get_data()
+        
         if self.version == "v1":
             return self.preprocess_v1()
         elif self.version == "v2":
@@ -178,7 +186,6 @@ class preprocess:
         
     def preprocess_v1(self):
         X, Y = None, None
-        pre_X, pre_Y = self.get_pre_data_path()
         
         numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
@@ -196,63 +203,57 @@ class preprocess:
 
         binary_features = ["建物現況格局-隔間", "有無管理組織"]
 
-        if not os.path.exists(pre_X) or not os.path.exists(pre_Y):
-            df = self.get_data()
+        df = self.get_data()
 
-            print("processing data...")            
-            df["交易年月日"] = df["交易年月日"].parallel_apply(self.roc_to_ad)
-            df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
-            df["year"] = df["交易年月日"].dt.year
-            df["month"] = df["交易年月日"].dt.month
-            df["weekday"] = df["交易年月日"].dt.weekday
+        print("processing data...")            
+        df["交易年月日"] = df["交易年月日"].parallel_apply(self.roc_to_ad)
+        df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
+        df["year"] = df["交易年月日"].dt.year
+        df["month"] = df["交易年月日"].dt.month
+        df["weekday"] = df["交易年月日"].dt.weekday
 
-            if self.test:
-                X = df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
-                Y = None
-            else:
-                X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
-                Y = pd.to_numeric(df["總價元"], errors="coerce")
-
-            binary_mapping = {"有": 1, "無": 0}
-            for col in binary_features:
-                X[col] = X[col].map(binary_mapping)
-            
-            numeric_transformer = Pipeline(steps=[
-                ("scaler", StandardScaler())
-            ])
-
-            categorical_transformer = Pipeline(steps=[
-                ("encoder", OneHotEncoder(handle_unknown="ignore"))
-            ])
-
-            preprocessor = ColumnTransformer(
-                transformers=[
-                    ("num", numeric_transformer, numeric_features),
-                    ("cat", categorical_transformer, categorical_features)
-                ],
-                remainder="drop"
-            )
-            print("perform data transformation...")
-            X = preprocessor.fit_transform(X)
-
-            print("saving preprocessed data...")
-            feature_names = preprocessor.get_feature_names_out()
-            X = pd.DataFrame(X.toarray(), columns=feature_names)
-            if not self.test:
-                X.to_csv(pre_X, index=False)
-                Y.to_csv(pre_Y, index=False)
+        if self.test:
+            X = df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
+            Y = None
         else:
-            print("Loading preprocessed data...")
-            X = pd.read_csv(pre_X)
-            Y = pd.read_csv(pre_Y)
+            X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
+            Y = pd.to_numeric(df["總價元"], errors="coerce")
+
+        binary_mapping = {"有": 1, "無": 0}
+        for col in binary_features:
+            X[col] = X[col].map(binary_mapping)
         
+        numeric_transformer = Pipeline(steps=[
+            ("scaler", StandardScaler())
+        ])
+
+        categorical_transformer = Pipeline(steps=[
+            ("encoder", OneHotEncoder(handle_unknown="ignore"))
+        ])
+
+        preprocessor = ColumnTransformer(
+            transformers=[
+                ("num", numeric_transformer, numeric_features),
+                ("cat", categorical_transformer, categorical_features)
+            ],
+            remainder="drop"
+        )
+        print("perform data transformation...")
+        X = preprocessor.fit_transform(X)
+
+        print("saving preprocessed data...")
+        feature_names = preprocessor.get_feature_names_out()
+        X = pd.DataFrame(X.toarray(), columns=feature_names)
+        if not self.test:
+            X.to_csv(pre_X, index=False)
+            Y.to_csv(pre_Y, index=False)
+                
         X.columns = [str(i) for i in range(X.shape[1])]
         print("done.")
         return X, Y
     
     def preprocess_v2(self):
         X, Y = None, None
-        pre_X, pre_Y = self.get_pre_data_path()
 
         numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
@@ -268,58 +269,53 @@ class preprocess:
         ]
 
         binary_features = ["建物現況格局-隔間", "有無管理組織"]
+                
+        df = self.data
 
-        if not os.path.exists(pre_X) or not os.path.exists(pre_Y):
-            df = self.get_data()
+        print("processing data...")
+        df["交易年月日"] = df["交易年月日"].parallel_apply(self.roc_to_ad)
+        df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
+        df["year"] = df["交易年月日"].dt.year
+        df["month"] = df["交易年月日"].dt.month
+        df["weekday"] = df["交易年月日"].dt.weekday
 
-            print("processing data...")
-            df["交易年月日"] = df["交易年月日"].parallel_apply(self.roc_to_ad)
-            df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
-            df["year"] = df["交易年月日"].dt.year
-            df["month"] = df["交易年月日"].dt.month
-            df["weekday"] = df["交易年月日"].dt.weekday
-
-            df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
-            
-            if self.test:
-                X = df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
-                Y = None
-            else:
-                X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
-                Y = pd.to_numeric(df["總價元"], errors="coerce")
-
-            binary_mapping = {"有": 1, "無": 0}
-            for col in binary_features:
-                X[col] = X[col].map(binary_mapping)
-            
-            numeric_transformer = Pipeline(steps=[
-                ("scaler", StandardScaler())
-            ])
-
-            categorical_transformer = Pipeline(steps=[
-                ("encoder", OneHotEncoder(handle_unknown="ignore"))
-            ])
-
-            preprocessor = ColumnTransformer(
-                transformers=[
-                    ("num", numeric_transformer, numeric_features),
-                    ("cat", categorical_transformer, categorical_features)
-                ],
-                remainder="drop"
-            )
-            print("perform data transformation...")
-            X = preprocessor.fit_transform(X)
-
-            print("saving preprocessed data...")
-            feature_names = preprocessor.get_feature_names_out()
-            X = pd.DataFrame(X.toarray(), columns=feature_names)
-            if not self.test:
-                X.to_csv(pre_X, index=False)
-                Y.to_csv(pre_Y, index=False)
+        df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
+        
+        if self.test:
+            X = df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
+            Y = None
         else:
-            print("Loading preprocessed data...")
-            X = pd.read_csv(pre_X)
-            Y = pd.read_csv(pre_Y)
+            X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形"])
+            Y = pd.to_numeric(df["總價元"], errors="coerce")
+
+        binary_mapping = {"有": 1, "無": 0}
+        for col in binary_features:
+            X[col] = X[col].map(binary_mapping)
+        
+        numeric_transformer = Pipeline(steps=[
+            ("scaler", StandardScaler())
+        ])
+
+        categorical_transformer = Pipeline(steps=[
+            ("encoder", OneHotEncoder(handle_unknown="ignore"))
+        ])
+
+        preprocessor = ColumnTransformer(
+            transformers=[
+                ("num", numeric_transformer, numeric_features),
+                ("cat", categorical_transformer, categorical_features)
+            ],
+            remainder="drop"
+        )
+        print("perform data transformation...")
+        X = preprocessor.fit_transform(X)
+
+        print("saving preprocessed data...")
+        feature_names = preprocessor.get_feature_names_out()
+        X = pd.DataFrame(X.toarray(), columns=feature_names)
+        if not self.test:
+            X.to_csv(pre_X, index=False)
+            Y.to_csv(pre_Y, index=False)
         
         X.columns = [str(i) for i in range(X.shape[1])]
         print("done.")
@@ -327,7 +323,6 @@ class preprocess:
 
     def preprocess_v3(self):
         X, Y = None, None
-        pre_X, pre_Y = self.get_pre_data_path()
 
         numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
@@ -346,8 +341,6 @@ class preprocess:
         binary_features = ["建物現況格局-隔間", "有無管理組織"]
 
         if not os.path.exists(pre_X) or not os.path.exists(pre_Y):
-            df = self.get_data()
-
             print("processing data...")
             df["交易年月日"] = df["交易年月日"].parallel_apply(self.roc_to_ad)
             df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
@@ -419,7 +412,6 @@ class preprocess:
     
     def preprocess_v4(self):
         X, Y = None, None
-        pre_X, pre_Y = self.get_pre_data_path()
 
         numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
@@ -437,86 +429,82 @@ class preprocess:
 
         binary_features = ["建物現況格局-隔間", "有無管理組織"]
 
-        if not os.path.exists(pre_X) or not os.path.exists(pre_Y):
-            df = self.get_data()
+        
+        df = self.data
 
-            print("processing data...")
-            df["交易年月日"] = df["交易年月日"].parallel_apply(self.roc_to_ad)
-            df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
-            df["year"] = df["交易年月日"].dt.year
-            df["month"] = df["交易年月日"].dt.month
-            df["weekday"] = df["交易年月日"].dt.weekday
+        print("processing data...")
+        df["交易年月日"] = df["交易年月日"].parallel_apply(self.roc_to_ad)
+        df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
+        df["year"] = df["交易年月日"].dt.year
+        df["month"] = df["交易年月日"].dt.month
+        df["weekday"] = df["交易年月日"].dt.weekday
 
-            df["交易筆棟數-土地"] = df["交易筆棟數"].str.extract(r"土地(\d+)").astype(int)
-            df["交易筆棟數-建物"] = df["交易筆棟數"].str.extract(r"建物(\d+)").astype(int)
-            df["交易筆棟數-車位"] = df["交易筆棟數"].str.extract(r"車位(\d+)").astype(int)
-            
-            df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
-            # df["建物現況格局-房"] = df["建物現況格局-房"].parallel_apply(self.filter_outliers,min_val=0, max_val=33)
-            # df["建物現況格局-廳"] = df["建物現況格局-廳"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
-            # df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
-            df = df.dropna(subset=["移轉層次","建物現況格局-房","建物現況格局-廳","建物現況格局-衛"]).reset_index(drop=True)
+        df["交易筆棟數-土地"] = df["交易筆棟數"].str.extract(r"土地(\d+)").astype(int)
+        df["交易筆棟數-建物"] = df["交易筆棟數"].str.extract(r"建物(\d+)").astype(int)
+        df["交易筆棟數-車位"] = df["交易筆棟數"].str.extract(r"車位(\d+)").astype(int)
+        
+        df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
+        # df["建物現況格局-房"] = df["建物現況格局-房"].parallel_apply(self.filter_outliers,min_val=0, max_val=33)
+        # df["建物現況格局-廳"] = df["建物現況格局-廳"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
+        # df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
+        # df = df.dropna(subset=["移轉層次","建物現況格局-房","建物現況格局-廳","建物現況格局-衛"]).reset_index(drop=True)
 
-            # debug = pd.DataFrame({
-            #     "建物現況格局-衛": df["建物現況格局-衛"],
-            #     "建物現況格局-廳": df["建物現況格局-廳"],
-            #     "建物現況格局-房": df["建物現況格局-房"],
-            #     "移轉層次": df["移轉層次"],
-            #     "總價元": Y
-            # })
-            # debug.to_csv("debug.csv", index=False)
+        # debug = pd.DataFrame({
+        #     "建物現況格局-衛": df["建物現況格局-衛"],
+        #     "建物現況格局-廳": df["建物現況格局-廳"],
+        #     "建物現況格局-房": df["建物現況格局-房"],
+        #     "移轉層次": df["移轉層次"],
+        #     "總價元": Y
+        # })
+        # debug.to_csv("debug.csv", index=False)
 
-            if self.test:
-                X = df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"])
-                Y = None
-            else:
-                X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"])
-                Y = pd.to_numeric(df["總價元"], errors="coerce")
-
-            binary_mapping = {"有": 1, "無": 0}
-            for col in binary_features:
-                X[col] = X[col].map(binary_mapping)
-            
-            numeric_transformer = Pipeline(steps=[
-                ("scaler", StandardScaler())
-            ])
-
-            categorical_transformer = Pipeline(steps=[
-                ("encoder", OneHotEncoder(handle_unknown="ignore"))
-            ])
-
-            preprocessor = ColumnTransformer(
-                transformers=[
-                    ("num", numeric_transformer, numeric_features),
-                    ("cat", categorical_transformer, categorical_features)
-                ],
-                remainder="drop"
-            )
-            print("perform data transformation...")
-            X = preprocessor.fit_transform(X)
-
-            print("saving preprocessed data...")
-            feature_names = preprocessor.get_feature_names_out()
-            X = pd.DataFrame(X.toarray(), columns=feature_names)
-            
-            if self.test:
-                X = X.head(self.testdata_len)
-                Y = None
-            else:
-                mask = (Y != 0).squeeze()   # make sure it's a boolean Series
-                X = X[mask]
-                Y = Y[mask]
-
-                if self.nrows is not None:
-                    X = X.sample(n=self.nrows, random_state=42)
-                    Y = Y.sample(n=self.nrows, random_state=42)
-
-                X.to_csv(pre_X, index=False)
-                Y.to_csv(pre_Y, index=False)
+        if self.test:
+            X = df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"])
+            Y = None
         else:
-            print("Loading preprocessed data...")
-            X = pd.read_csv(pre_X)
-            Y = pd.read_csv(pre_Y)
+            X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"])
+            Y = pd.to_numeric(df["總價元"], errors="coerce")
+
+        binary_mapping = {"有": 1, "無": 0}
+        for col in binary_features:
+            X[col] = X[col].map(binary_mapping)
+        
+        numeric_transformer = Pipeline(steps=[
+            ("scaler", StandardScaler())
+        ])
+
+        categorical_transformer = Pipeline(steps=[
+            ("encoder", OneHotEncoder(handle_unknown="ignore"))
+        ])
+
+        preprocessor = ColumnTransformer(
+            transformers=[
+                ("num", numeric_transformer, numeric_features),
+                ("cat", categorical_transformer, categorical_features)
+            ],
+            remainder="drop"
+        )
+        print("perform data transformation...")
+        X = preprocessor.fit_transform(X)
+
+        print("saving preprocessed data...")
+        feature_names = preprocessor.get_feature_names_out()
+        X = pd.DataFrame(X.toarray(), columns=feature_names)
+        
+        if self.test:
+            X = X.head(self.testdata_len)
+            Y = None
+        else:
+            mask = (Y != 0).squeeze()   # make sure it's a boolean Series
+            X = X[mask]
+            Y = Y[mask]
+
+            if self.nrows is not None:
+                X = X.sample(n=self.nrows, random_state=42)
+                Y = Y.sample(n=self.nrows, random_state=42)
+
+            X.to_csv(pre_X, index=False)
+            Y.to_csv(pre_Y, index=False)
         
         X.columns = [str(i) for i in range(X.shape[1])]
         print("done.")
