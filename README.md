@@ -171,3 +171,45 @@ Predicted Y shape: (47073,)
 
 ### v4
 
+``` -> 13265477.8758
+(.venv) user@super:~/workspace/1-taiwan-house-sale-price-prediction-challenge-James-Lu-none$ python3 train.py --reuse True --version v4 --model_choice xgboost
+INFO: Pandarallel will run on 24 workers.
+INFO: Pandarallel will use Memory file system to transfer data between the main process and workers.
+pre_X: data/pre-X/v4/None
+pre_Y: data/pre-Y/v4/None
+Loading preprocessed data...
+Dropping feature names...
+type of X: <class 'pandas.core.frame.DataFrame'>
+type of Y: <class 'pandas.core.frame.DataFrame'>
+X and Y should be <class 'pandas.core.frame.DataFrame'>
+X shape: (466592, 351)
+Y shape: (466592, 1)
+Fitting 5 folds for each of 1 candidates, totalling 5 fits
+[CV] END .learning_rate=0.05, max_depth=30, n_estimators=500; total time= 2.3min
+[CV] END .learning_rate=0.05, max_depth=30, n_estimators=500; total time= 2.4min
+[CV] END .learning_rate=0.05, max_depth=30, n_estimators=500; total time= 2.3min
+[CV] END .learning_rate=0.05, max_depth=30, n_estimators=500; total time= 2.4min
+[CV] END .learning_rate=0.05, max_depth=30, n_estimators=500; total time= 2.4min
+Training done at: 2025-09-16T16-22-15
+Model type: <class 'xgboost.sklearn.XGBRegressor'>
+Model parameters: {'objective': 'reg:squarederror', 'base_score': None, 'booster': None, 'callbacks': None, 'colsample_bylevel': None, 'colsample_bynode': None, 'colsample_bytree': None, 'device': 'cuda', 'early_stopping_rounds': None, 'enable_categorical': False, 'eval_metric': None, 'feature_types': None, 'feature_weights': None, 'gamma': None, 'grow_policy': None, 'importance_type': None, 'interaction_constraints': None, 'learning_rate': 0.05, 'max_bin': None, 'max_cat_threshold': None, 'max_cat_to_onehot': None, 'max_delta_step': None, 'max_depth': 30, 'max_leaves': None, 'min_child_weight': None, 'missing': nan, 'monotone_constraints': None, 'multi_strategy': None, 'n_estimators': 500, 'n_jobs': None, 'num_parallel_tree': None, 'random_state': None, 'reg_alpha': None, 'reg_lambda': None, 'sampling_method': None, 'scale_pos_weight': None, 'subsample': None, 'tree_method': 'hist', 'validate_parameters': None, 'verbosity': None}
+Best parameters: {'learning_rate': 0.05, 'max_depth': 30, 'n_estimators': 500}
+Best CV MAE score: -603125.3875
+Best R2 score: 0.9606614947319031
+Test MAE: 579911.25
+Test R2: 0.8925337195396423
+Removing previous preprocessed data...
+Loading test data...
+testdata_len: 47073, traindata_len: 455787, validdata_len: 11994
+processing data...
+perform data transformation...
+Dropping feature names...
+type of X: <class 'pandas.core.frame.DataFrame'>
+type of Y: <class 'NoneType'>
+X and Y should be <class 'pandas.core.frame.DataFrame'>
+X shape: (47073, 351)
+Predicted Y shape: (47073,)
+Prediction done at:  2025-09-16T16-23-28
+Model type: <class 'xgboost.sklearn.XGBRegressor'>
+Model parameters: {'objective': 'reg:squarederror', 'base_score': None, 'booster': None, 'callbacks': None, 'colsample_bylevel': None, 'colsample_bynode': None, 'colsample_bytree': None, 'device': 'cuda', 'early_stopping_rounds': None, 'enable_categorical': False, 'eval_metric': None, 'feature_types': None, 'feature_weights': None, 'gamma': None, 'grow_policy': None, 'importance_type': None, 'interaction_constraints': None, 'learning_rate': 0.05, 'max_bin': None, 'max_cat_threshold': None, 'max_cat_to_onehot': None, 'max_delta_step': None, 'max_depth': 30, 'max_leaves': None, 'min_child_weight': None, 'missing': nan, 'monotone_constraints': None, 'multi_strategy': None, 'n_estimators': 500, 'n_jobs': None, 'num_parallel_tree': None, 'random_state': None, 'reg_alpha': None, 'reg_lambda': None, 'sampling_method': None, 'scale_pos_weight': None, 'subsample': None, 'tree_method': 'hist', 'validate_parameters': None, 'verbosity': None}
+```
