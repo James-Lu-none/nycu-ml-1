@@ -176,16 +176,18 @@ class preprocess:
             os.remove(self.pre_Y)
             self.data = self.get_data()
         df = None
-        if self.version == "v1":
-            df = self.preprocess_v1()
-        elif self.version == "v2":
-            df = self.preprocess_v2()
-        elif self.version == "v3":
-            df = self.preprocess_v3()
-        elif self.version == "v4":
-            df = self.preprocess_v4()
-        else:
-            raise ValueError(f"Unknown version {self.version}")
+
+        match self.version:
+            case "v1":
+                df = self.preprocess_v1()
+            case "v2":
+                df = self.preprocess_v2()
+            case "v3":
+                df = self.preprocess_v3()
+            case "v4":
+                df = self.preprocess_v4()
+            case _:
+                raise ValueError(f"Unknown version {self.version}")
         
         for col in self.binary_features:
             df[col] = df[col].map({"有": 1, "無": 0})
