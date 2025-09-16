@@ -210,21 +210,17 @@ class preprocess:
                 ],
                 remainder="drop"
             )
-            print("perform data transformation...")
-            
-            X = df.drop(columns=["總價元"])
-            Y = df["總價元"]
-
-            X = preprocessor.fit_transform(X)
-
-            print("saving preprocessed data...")
-            feature_names = preprocessor.get_feature_names_out()
-            X = pd.DataFrame(X.toarray(), columns=feature_names)
-            
+            print("perform data transformation...")            
             if self.test:
+                X = preprocessor.fit_transform(X)
+
                 X = X.head(self.testdata_len)
                 Y = None
             else:
+                X = df.drop(columns=["總價元"])
+                Y = df["總價元"]
+                X = preprocessor.fit_transform(X)
+                
                 mask = (Y != 0).squeeze()   # make sure it's a boolean Series
                 X = X[mask]
                 Y = Y[mask]
@@ -234,6 +230,9 @@ class preprocess:
                     Y = Y.sample(n=self.nrows, random_state=42)
 
                 # when saving preprocessed data, feature names are always kept
+                print("saving preprocessed data...")
+                feature_names = preprocessor.get_feature_names_out()
+                X = pd.DataFrame(X.toarray(), columns=feature_names)
                 X.to_csv(self.pre_X, index=False)
                 Y.to_csv(self.pre_Y, index=False)
         if not self.keep_feature_names:
