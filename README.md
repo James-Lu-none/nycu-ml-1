@@ -9,6 +9,35 @@ B. history/grid_xgboost_v4_2025-09-15T11-16-02.csv "{'learning_rate': 0.1, 'max_
 
 Apparently case B compare to A has less estimator and slightly lower R2 score, but the MAE score: A(13338667.7134) > B(13209208.0331)
 
+## init
+
+download dataset and unzip and put it under ./data
+
+```
+data/
+├── test-reindex-test-v2.1.xlsx
+├── train-v2.xlsx
+└── valid-v2.xlsx
+```
+
+## available commands
+
+```bash
+# use data preprocessor v4 to preprocess 100 rows of data to train model xgboost
+python3 train.py --nrow 100 --version v4 --model_choice xgboost 
+# use data preprocessor v4 to preprocess all data to train model xgboost
+python3 train.py --version v4 --model_choice xgboost
+# reuse data that is generated previously by data preprocessor v4 to speed up
+python3 train.py --reuse True --version v4 --model_choice xgboost
+
+# predict test data only
+python3 predict.py
+# preprocess data only
+python3 preprocess.py --reuse True --version v4
+# visualization
+python3 visualize.py
+```
+
 ## RandomForestRegressor
 
 ```
