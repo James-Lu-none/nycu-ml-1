@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import cupy
 
-from data_pre import data_pre
+from preprocess import preprocess
 from predict import predict
 
 from sklearn.model_selection import train_test_split, GridSearchCV, KFold
@@ -29,7 +29,7 @@ class train:
         self.nrows = nrows
         self.reuse = reuse
         self.version = version
-        self.data_pre = data_pre(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version)
+        self.preprocess = preprocess(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version)
 
     def get_model(self):
         match self.model_choice:
@@ -68,7 +68,7 @@ class train:
         joblib.dump(model, os.path.join(model_path, model_filename))
 
     def run(self):
-        self.X, self.Y = self.data_pre.preprocess()
+        self.X, self.Y = self.preprocess.run()
         print("X shape:", self.X.shape)
         print("Y shape:", self.Y.shape)
     

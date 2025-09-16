@@ -70,7 +70,7 @@ floor_map = {
     "五十層": 50,
 }
 
-class data_pre:
+class preprocess:
     def __init__(self, test=False, nrows=None, reuse=True, version=None) -> None:
         self.test = test
         self.nrows = nrows
@@ -164,7 +164,7 @@ class data_pre:
         except (ValueError, TypeError):
             return np.nan
 
-    def preprocess(self):
+    def run(self):
         if self.version == "v1":
             return self.preprocess_v1()
         elif self.version == "v2":
@@ -452,9 +452,9 @@ class data_pre:
             df["交易筆棟數-車位"] = df["交易筆棟數"].str.extract(r"車位(\d+)").astype(int)
             
             df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
-            df["建物現況格局-房"] = df["建物現況格局-房"].parallel_apply(self.filter_outliers,min_val=0, max_val=33)
-            df["建物現況格局-廳"] = df["建物現況格局-廳"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
-            df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
+            # df["建物現況格局-房"] = df["建物現況格局-房"].parallel_apply(self.filter_outliers,min_val=0, max_val=33)
+            # df["建物現況格局-廳"] = df["建物現況格局-廳"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
+            # df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
             df = df.dropna(subset=["移轉層次","建物現況格局-房","建物現況格局-廳","建物現況格局-衛"]).reset_index(drop=True)
 
             # debug = pd.DataFrame({
@@ -534,7 +534,7 @@ if __name__ == "__main__":
     version = args.version
     if nrows == -1:
         nrows = None
-    preprocessor = data_pre(test=False, nrows=nrows, reuse=reuse, version=version)
-    X, Y = preprocessor.preprocess()
+    preprocessor = preprocess(test=False, nrows=nrows, reuse=reuse, version=version)
+    X, Y = preprocessor.run()
     print("X shape:", X.shape)
     print("Y shape:", Y.shape)

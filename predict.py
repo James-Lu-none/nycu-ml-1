@@ -2,7 +2,7 @@ from xgboost import XGBRegressor
 import pandas as pd
 import os
 import numpy as np
-from data_pre import data_pre
+from preprocess import preprocess
 
 class predict:
     def __init__(self, model_choice="xgboost", model=None, model_file=None, version=None):
@@ -12,7 +12,7 @@ class predict:
         self.model_path = "model"
         self.data_path = "data"
 
-        self.data_pre = data_pre(test=True, nrows=None, reuse=False, version=self.version)
+        self.preprocess = preprocess(test=True, nrows=None, reuse=False, version=self.version)
         self.testdata_path = os.path.join(self.data_path, "test-reindex-test-v2.1.xlsx")
         self.model = None
         self.model_file = None
@@ -31,7 +31,7 @@ class predict:
         self.model = joblib.load(self.model_file)
 
     def run(self):
-        X, _ = self.data_pre.preprocess()
+        X, _ = self.preprocess.preprocess()
         print("X shape:", X.shape)
         
         if self.model_choice == "xgboost":
