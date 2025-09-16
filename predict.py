@@ -31,7 +31,7 @@ class predict:
         self.model = joblib.load(self.model_file)
 
     def run(self):
-        X, _ = self.preprocess.preprocess()
+        X, _ = self.preprocess.run()
         print("X shape:", X.shape)
         
         if self.model_choice == "xgboost":
