@@ -274,8 +274,6 @@ class preprocess:
         df["year"] = df["交易年月日"].dt.year
         df["month"] = df["交易年月日"].dt.month
         df["weekday"] = df["交易年月日"].dt.weekday
-
-        df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"], inplace=True)
         return df
     
     def preprocess_v2(self):
@@ -303,8 +301,6 @@ class preprocess:
         df["year"] = df["交易年月日"].dt.year
         df["month"] = df["交易年月日"].dt.month
         df["weekday"] = df["交易年月日"].dt.weekday
-
-        df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"], inplace=True)
         return df
 
     def preprocess_v3(self):
@@ -339,8 +335,6 @@ class preprocess:
         df["交易筆棟數-土地"] = df["交易筆棟數"].str.extract(r"土地(\d+)").astype(int)
         df["交易筆棟數-建物"] = df["交易筆棟數"].str.extract(r"建物(\d+)").astype(int)
         df["交易筆棟數-車位"] = df["交易筆棟數"].str.extract(r"車位(\d+)").astype(int)
-
-        df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"], inplace=True)
         return df
     
     def preprocess_v4(self):
@@ -389,8 +383,6 @@ class preprocess:
         #     "總價元": Y
         # })
         # debug.to_csv("debug.csv", index=False)
-
-        df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"], inplace=True)
         return df
     
 if __name__ == "__main__":
