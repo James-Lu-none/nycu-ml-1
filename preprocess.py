@@ -71,11 +71,12 @@ floor_map = {
 }
 
 class preprocess:
-    def __init__(self, test=False, nrows=None, reuse=True, version=None) -> None:
+    def __init__(self, test=False, nrows=None, reuse=True, version=None, keep_feature_names=False) -> None:
         self.test = test
         self.nrows = nrows
         self.reuse = reuse
         self.version = version
+        self.keep_feature_names = keep_feature_names
 
         self.data = None
         self.pre_X = None
@@ -165,75 +166,75 @@ class preprocess:
 
     def run(self):
         self.pre_X, self.pre_Y = self.get_pre_data_path()
+        X, Y = None, None
         if self.reuse:
             print("Loading preprocessed data...")
             X = pd.read_csv(self.pre_X)
             Y = pd.read_csv(self.pre_Y)
-            self.data = pd.concat([X, Y], axis=1)
         else:
             print("Removing previous preprocessed data...")
             os.remove(self.pre_X)
             os.remove(self.pre_Y)
             self.data = self.get_data()
-        df = None
+            df = None
 
-        match self.version:
-            case "v1":
-                df = self.preprocess_v1()
-            case "v2":
-                df = self.preprocess_v2()
-            case "v3":
-                df = self.preprocess_v3()
-            case "v4":
-                df = self.preprocess_v4()
-            case _:
-                raise ValueError(f"Unknown version {self.version}")
-        
-        for col in self.binary_features:
-            df[col] = df[col].map({"有": 1, "無": 0})
-        
-        numeric_transformer = Pipeline(steps=[
-            ("scaler", StandardScaler())
-        ])
+            match self.version:
+                case "v1":
+                    df = self.preprocess_v1()
+                case "v2":
+                    df = self.preprocess_v2()
+                case "v3":
+                    df = self.preprocess_v3()
+                case "v4":
+                    df = self.preprocess_v4()
+                case _:
+                    raise ValueError(f"Unknown version {self.version}")
+            
+            for col in self.binary_features:
+                df[col] = df[col].map({"有": 1, "無": 0})
+            
+            numeric_transformer = Pipeline(steps=[
+                ("scaler", StandardScaler())
+            ])
 
-        categorical_transformer = Pipeline(steps=[
-            ("encoder", OneHotEncoder(handle_unknown="ignore"))
-        ])
+            categorical_transformer = Pipeline(steps=[
+                ("encoder", OneHotEncoder(handle_unknown="ignore"))
+            ])
 
-        preprocessor = ColumnTransformer(
-            transformers=[
-                ("num", numeric_transformer, self.numeric_features),
-                ("cat", categorical_transformer, self.categorical_features)
-            ],
-            remainder="drop"
-        )
-        print("perform data transformation...")
-        
-        X = df.drop(columns=["總價元"])
-        Y = df["總價元"]
+            preprocessor = ColumnTransformer(
+                transformers=[
+                    ("num", numeric_transformer, self.numeric_features),
+                    ("cat", categorical_transformer, self.categorical_features)
+                ],
+                remainder="drop"
+            )
+            print("perform data transformation...")
+            
+            X = df.drop(columns=["總價元"])
+            Y = df["總價元"]
 
-        X = preprocessor.fit_transform(X)
+            X = preprocessor.fit_transform(X)
 
-        print("saving preprocessed data...")
-        feature_names = preprocessor.get_feature_names_out()
-        X = pd.DataFrame(X.toarray(), columns=feature_names)
-        
-        if self.test:
-            X = X.head(self.testdata_len)
-            Y = None
-        else:
-            mask = (Y != 0).squeeze()   # make sure it's a boolean Series
-            X = X[mask]
-            Y = Y[mask]
+            print("saving preprocessed data...")
+            feature_names = preprocessor.get_feature_names_out()
+            X = pd.DataFrame(X.toarray(), columns=feature_names)
+            
+            if self.test:
+                X = X.head(self.testdata_len)
+                Y = None
+            else:
+                mask = (Y != 0).squeeze()   # make sure it's a boolean Series
+                X = X[mask]
+                Y = Y[mask]
 
-            if self.nrows is not None:
-                X = X.sample(n=self.nrows, random_state=42)
-                Y = Y.sample(n=self.nrows, random_state=42)
+                if self.nrows is not None:
+                    X = X.sample(n=self.nrows, random_state=42)
+                    Y = Y.sample(n=self.nrows, random_state=42)
 
-            X.to_csv(self.pre_X, index=False)
-            Y.to_csv(self.pre_Y, index=False)
-        
-        X.columns = [str(i) for i in range(X.shape[1])]
+                X.to_csv(self.pre_X, index=False)
+                Y.to_csv(self.pre_Y, index=False)
+        if self.keep_feature_names:
+            X.columns = [str(i) for i in range(X.shape[1])]
         return X, Y
         
     def preprocess_v1(self):
