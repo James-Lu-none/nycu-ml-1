@@ -136,7 +136,7 @@ if __name__ == "__main__":
     if nrows == -1:
         nrows = None
 
-    visualizer_v2 = visualization(nrows=nrows, reuse=False, version="v2")
+    visualizer_v2 = visualization(nrows=nrows, reuse=reuse, version="v2")
     visualizer_v2.plot_output()
     visualizer_v2.plot_correlation(["num__總樓層數"])
     visualizer_v2.plot_best_output()
