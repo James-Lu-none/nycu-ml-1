@@ -28,12 +28,15 @@ python3 train.py --nrow 100 --version v4 --model_choice xgboost
 # use data preprocessor v4 to preprocess all data to train model xgboost
 python3 train.py --version v4 --model_choice xgboost
 # reuse data that is generated previously by data preprocessor v4 to speed up
-python3 train.py --reuse True --version v4 --model_choice xgboost
+python3 train.py --reuse --version v4 --model_choice xgboost
 
 # predict test data only
 python3 predict.py
+
 # preprocess data only
-python3 preprocess.py --reuse True --version v4
+python3 preprocess.py --version v4
+python3 preprocess.py --reuse --version v4
+
 # visualization
 python3 visualize.py
 ```

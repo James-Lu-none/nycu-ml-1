@@ -128,7 +128,7 @@ class visualization:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--nrows", type=int, default=-1, help="number of rows to read from training data")
-    parser.add_argument("--reuse", type=bool, default=False, help="reuse previous preprocessed data")
+    parser.add_argument("--reuse", action="store_true", help="reuse previous preprocessed data")
     args = parser.parse_args()
 
     nrows = args.nrows

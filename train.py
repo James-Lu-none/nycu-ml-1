@@ -118,7 +118,7 @@ class train:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--nrows", type=int, default=-1, help="number of rows to read from training data")
-    parser.add_argument("--reuse", type=bool, required=True, help="reuse previous preprocessed data")
+    parser.add_argument("--reuse", action="store_true", help="reuse previous preprocessed data")
     parser.add_argument("--model_choice", type=str, required=True, help="model choice: xgboost, randomforest, regression")
     parser.add_argument("--version", type=str, required=True, help="data version to use")
     args = parser.parse_args()
