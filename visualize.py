@@ -97,22 +97,10 @@ class visualization:
         plt.figure(figsize=(20, 20))
         sns.heatmap(corr_matrix, annot=True, cmap="coolwarm", vmin=-1, vmax=1)
         plt.title("Correlation Heatmap")
-        plt.savefig(os.path.join(self.images_path, f'correlation_{self.version}_XtoX.png'))
+        plt.savefig(os.path.join(self.images_path, f'correlation_heatmap_{self.version}.png'))
         plt.show()
         plt.clf()
         
-        feature_corr = df[top_features].corrwith(df['總價元']).sort_values(ascending=False)
-        feature_corr.plot(kind='bar', color='skyblue', edgecolor='black')
-        plt.title(f"Correlation of Features with 總價元")
-        plt.ylabel("Pearson Correlation")
-        plt.xlabel("Features")
-        plt.xticks(rotation=45, ha='right')
-        plt.grid(axis='y', linestyle='--', alpha=0.7)
-        plt.tight_layout()
-        plt.savefig(os.path.join(self.images_path, f'correlation_{self.version}_XtoY.png'))
-        plt.show()
-        plt.clf()
-
         n_features = len(top_features)
         n_cols = 4  # number of columns in the grid
         n_rows = (n_features + n_cols - 1) // n_cols  # compute required rows
@@ -130,7 +118,7 @@ class visualization:
             plt.ylabel("總價元")
 
         plt.tight_layout()
-        plt.savefig(os.path.join(self.images_path, f'correlation_{self.version}_XtoY_scatter.png'))
+        plt.savefig(os.path.join(self.images_path, f'correlation_scatter_{self.version}.png'))
         plt.show()
         plt.clf()
                 
