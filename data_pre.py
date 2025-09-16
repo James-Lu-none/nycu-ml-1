@@ -1,3 +1,4 @@
+import argparse
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -520,3 +521,20 @@ class data_pre:
         X.columns = [str(i) for i in range(X.shape[1])]
         print("done.")
         return X, Y
+    
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--nrows", type=int, default=-1, help="number of rows to read from training data")
+    parser.add_argument("--reuse", type=bool, default=False, help="reuse previous preprocessed data")
+    parser.add_argument("--version", type=str, help="data version to use")
+    args = parser.parse_args()
+
+    nrows = args.nrows
+    reuse = args.reuse
+    version = args.version
+    if nrows == -1:
+        nrows = None
+    preprocessor = data_pre(test=False, nrows=nrows, reuse=reuse, version=version)
+    X, Y = preprocessor.preprocess()
+    print("X shape:", X.shape)
+    print("Y shape:", Y.shape)
