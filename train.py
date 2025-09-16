@@ -29,7 +29,7 @@ class train:
         self.nrows = nrows
         self.reuse = reuse
         self.version = version
-        self.preprocess = preprocess(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version)
+        self.preprocess = preprocess(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version, keep_feature_names=False)
 
     def get_model(self):
         match self.model_choice:

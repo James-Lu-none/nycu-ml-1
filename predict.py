@@ -12,7 +12,7 @@ class predict:
         self.model_path = "model"
         self.data_path = "data"
 
-        self.preprocess = preprocess(test=True, nrows=None, reuse=False, version=self.version)
+        self.preprocess = preprocess(test=True, nrows=None, reuse=False, version=self.version, keep_feature_names=False)
         self.testdata_path = os.path.join(self.data_path, "test-reindex-test-v2.1.xlsx")
         self.model = None
         self.model_file = None

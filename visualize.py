@@ -26,7 +26,7 @@ class visualization:
         self.nrows = nrows
         self.reuse = reuse
         self.best_output_pd = pd.read_csv(self.best_output_path)
-        self.preprocessor = preprocess(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version)
+        self.preprocessor = preprocess(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version, keep_feature_names=True)
     
         os.makedirs(self.images_path, exist_ok=True)
 
