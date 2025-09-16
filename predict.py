@@ -48,7 +48,11 @@ class predict:
             "總價元": Y
         })
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
-        Y.to_csv(os.path.join(self.output_path, f"pred_{self.version}_{timestamp}.csv"), index=False)
+
+        print("Prediction done at: ", timestamp)
+        print("Model type:", type(self.model))
+        print("Model parameters:", self.model.get_params())
+        Y.to_csv(os.path.join(self.output_path, f"pred_{self.version}_{self.model_choice}_{timestamp}.csv"), index=False)
 
 if __name__ == "__main__":
     model_file = "xgboost-model-None-2025-09-15T05-28-27.joblib"

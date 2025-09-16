@@ -92,7 +92,11 @@ class train:
         )
 
         grid_search.fit(X_train, Y_train)
+        timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
 
+        print("Training done at:", timestamp)
+        print("Model type:", type(grid_search.best_estimator_))
+        print("Model parameters:", grid_search.best_estimator_.get_params())
         print("Best parameters:", grid_search.best_params_)
         print("Best CV MAE score:", grid_search.best_score_)
         print("Best R2 score:", grid_search.cv_results_['mean_test_R2'][grid_search.best_index_])
@@ -100,7 +104,6 @@ class train:
 
         results_df = pd.DataFrame(grid_search.cv_results_)
         sorted_results = results_df.sort_values('mean_test_MAE', ascending=True)
-        timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
         sorted_results.to_csv(os.path.join(results_path, f'grid_{self.model_choice}_{self.version}_{timestamp}.csv'), index=False)
 
         Y_pred = grid_search.best_estimator_.predict(X_test)
