@@ -72,7 +72,7 @@ class visualization:
         Y = pd.read_csv(os.path.join(self.data_path, "pre-Y/", f"{version}/", "None"))
         df = pd.concat([X, Y], axis=1)
         # only take n rows
-        df = df.sample(n=min(5000, len(df)), random_state=42)
+        df = df.sample(n=min(50000, len(df)), random_state=42)
         X_all_col = X.columns.tolist()
 
         non_constant_cols = []
@@ -83,7 +83,7 @@ class visualization:
                 print(f"Removing constant column: {col}")
         X_all_col = non_constant_cols
         correlation_with_y = df[X_all_col].corrwith(df['總價元']).sort_values(ascending=False)
-        
+
         top_n = 20
         
         top_features = correlation_with_y.head(top_n).index.tolist()
@@ -115,7 +115,12 @@ class visualization:
 
         for i, col in enumerate(top_features, 1):
             plt.subplot(n_rows, n_cols, i)
-            plt.scatter(df[col], df['總價元'], alpha=0.5)
+            hb = plt.hexbin(df[col], df['總價元'], 
+                   gridsize=50, 
+                   cmap='viridis', 
+                   mincnt=1,  # show even single points
+                   alpha=0.8)
+            plt.colorbar(hb, label='Point Density')
             plt.title(f"{col} vs 總價元")
             plt.xlabel(col)
             plt.ylabel("總價元")
