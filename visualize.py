@@ -71,14 +71,13 @@ class visualization:
         plt.savefig(os.path.join(self.images_path, f'output_{self.version}.png'))
         plt.show()
     
-    def plot_correlation(self):        
+    def plot_correlation(self, features=None):        
         X, Y = self.preprocessor.run()
         df = pd.concat([X, Y], axis=1)
         # only take n rows
         # df = df.sample(n=min(50000, len(df)), random_state=42)
         print(f"Data shape for correlation: {df.shape}")
         X_all_col = X.columns.tolist()
-
         non_constant_cols = []
         for col in X_all_col:
             if df[col].std() > 0 and not pd.isna(df[col].std()):
@@ -91,6 +90,9 @@ class visualization:
         top_n = 20
         
         top_features = correlation_with_y.head(top_n).index.tolist()
+
+        if features is not None:
+            top_features = features
         
         corr_matrix = df[top_features + ['總價元']].corr()
         
@@ -134,17 +136,17 @@ if __name__ == "__main__":
     if nrows == -1:
         nrows = None
 
-    visualizer_v2 = visualization(nrows=nrows, reuse=reuse, version="v2")
+    visualizer_v2 = visualization(nrows=nrows, reuse=False, version="v2")
     visualizer_v2.plot_output()
-    visualizer_v2.plot_correlation()
+    visualizer_v2.plot_correlation(["num__總樓層數"])
     visualizer_v2.plot_best_output()
 
     visualizer_v3 = visualization(nrows=nrows, reuse=reuse, version="v3")
     visualizer_v3.plot_output()
-    visualizer_v3.plot_correlation()
+    visualizer_v3.plot_correlation(["num__總樓層數"])
     visualizer_v3.plot_best_output()
 
     visualizer_v4 = visualization(nrows=nrows, reuse=reuse, version="v4")
     visualizer_v4.plot_output()
-    visualizer_v4.plot_correlation()
+    visualizer_v4.plot_correlation(["num__總樓層數"])
     visualizer_v4.plot_best_output()
