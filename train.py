@@ -116,11 +116,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--nrows", type=int, default=-1, help="number of rows to read from training data")
     parser.add_argument("--reuse", type=bool, default=False, help="reuse previous preprocessed data")
+    parser.add_argument("--version", type=str, help="data version to use")
     args = parser.parse_args()
 
     nrows = args.nrows
     reuse = args.reuse
+    version = args.version
     if nrows == -1:
         nrows = None
-    trainer = train(nrows=nrows, reuse=reuse, version="v3")
+    trainer = train(nrows=nrows, reuse=reuse, version=version)
     trainer.run()
