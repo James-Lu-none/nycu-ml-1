@@ -233,7 +233,7 @@ class preprocess:
 
                 X.to_csv(self.pre_X, index=False)
                 Y.to_csv(self.pre_Y, index=False)
-        if self.keep_feature_names:
+        if not self.keep_feature_names:
             X.columns = [str(i) for i in range(X.shape[1])]
         return X, Y
         
