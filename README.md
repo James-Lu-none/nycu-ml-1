@@ -29,7 +29,7 @@ Test R²: 0.8356950745726461
 
 ### v3
 
-```
+``` -> 4159092.3179
 (.venv) user@super:~/workspace/1-taiwan-house-sale-price-prediction-challenge-James-Lu-none$ python3 train.py --reuse True --version v3 --model_choice xgboost
 INFO: Pandarallel will run on 24 workers.
 INFO: Pandarallel will use Memory file system to transfer data between the main process and workers.
@@ -64,7 +64,9 @@ type of Y: <class 'NoneType'>
 X and Y should be <class 'pandas.core.frame.DataFrame'>
 X shape: (47073, 353)
 Predicted Y shape: (47073,)
+```
 
+``` -> 3880921.5409
 (.venv) user@super:~/workspace/1-taiwan-house-sale-price-prediction-challenge-James-Lu-none$ python3 train.py --reuse True --version v3 --model_choice xgboost
 INFO: Pandarallel will run on 24 workers.
 INFO: Pandarallel will use Memory file system to transfer data between the main process and workers.
@@ -93,6 +95,43 @@ Loading test data...
 testdata_len: 47073, traindata_len: 455787, validdata_len: 11994
 processing data...
 perform data transformation...
+Dropping feature names...
+type of X: <class 'pandas.core.frame.DataFrame'>
+type of Y: <class 'NoneType'>
+X and Y should be <class 'pandas.core.frame.DataFrame'>
+X shape: (47073, 353)
+Predicted Y shape: (47073,)
+```
+
+``` -> 4025111.8668
+(.venv) user@super:~/workspace/1-taiwan-house-sale-price-prediction-challenge-James-Lu-none$ python3 train.py --reuse True --version v3 --model_choice xgboost
+INFO: Pandarallel will run on 24 workers.
+INFO: Pandarallel will use Memory file system to transfer data between the main process and workers.
+pre_X: data/pre-X/v3/None
+pre_Y: data/pre-Y/v3/None
+Loading preprocessed data...
+Dropping feature names...
+type of X: <class 'pandas.core.frame.DataFrame'>
+type of Y: <class 'pandas.core.frame.DataFrame'>
+X and Y should be <class 'pandas.core.frame.DataFrame'>
+X shape: (467717, 353)
+Y shape: (467717, 1)
+Fitting 5 folds for each of 1 candidates, totalling 5 fits
+[CV] END .learning_rate=0.05, max_depth=30, n_estimators=500; total time= 2.2min
+[CV] END .learning_rate=0.05, max_depth=30, n_estimators=500; total time= 2.2min
+[CV] END .learning_rate=0.05, max_depth=30, n_estimators=500; total time= 2.2min
+[CV] END .learning_rate=0.05, max_depth=30, n_estimators=500; total time= 2.2min
+[CV] END .learning_rate=0.05, max_depth=30, n_estimators=500; total time= 2.3min
+Best parameters: {'learning_rate': 0.05, 'max_depth': 30, 'n_estimators': 500}
+Best CV MAE score: -638798.6
+Best R2 score: 0.8129843950271607
+Test MAE: 626580.0
+Test R2: 0.8190559148788452
+Removing previous preprocessed data...
+Loading test data...
+testdata_len: 47073, traindata_len: 455787, validdata_len: 11994
+processing data...
+Decision Tree Classificationperform data transformation...
 Dropping feature names...
 type of X: <class 'pandas.core.frame.DataFrame'>
 type of Y: <class 'NoneType'>
