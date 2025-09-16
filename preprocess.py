@@ -173,8 +173,10 @@ class preprocess:
             Y = pd.read_csv(self.pre_Y)
         else:
             print("Removing previous preprocessed data...")
-            os.remove(self.pre_X)
-            os.remove(self.pre_Y)
+            if os.path.exists(self.pre_X):
+                os.remove(self.pre_X)
+            if os.path.exists(self.pre_Y):
+                os.remove(self.pre_Y)
             self.data = self.get_data()
             df = None
 
@@ -239,6 +241,7 @@ class preprocess:
         return X, Y
         
     def preprocess_v1(self):
+        # in this version, 交易年月日 is converted to year, month, weekday, and every feature is added to categorical if it is not numeric or binary
         self.numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
             "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
@@ -268,6 +271,8 @@ class preprocess:
         return df
     
     def preprocess_v2(self):
+        # this version inherits v1, but "總樓層數" is used as numeric feature
+        # and "建案名稱", "棟及號" are dropped
         self.numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
             "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
@@ -291,12 +296,12 @@ class preprocess:
         df["month"] = df["交易年月日"].dt.month
         df["weekday"] = df["交易年月日"].dt.weekday
 
-        df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
-
         df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"], inplace=True)
         return df
 
     def preprocess_v3(self):
+        # this version inherits v2, but "交易筆棟數" is splitted into three numeric features:
+        # 交易筆棟數-土地, 交易筆棟數-建物, 交易筆棟數-車位
         self.numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
             "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
@@ -331,6 +336,7 @@ class preprocess:
         return df
     
     def preprocess_v4(self):
+        # this version inherits v3, but filter out some outliers in "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛" and "移轉層次"
         self.numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
             "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
@@ -360,10 +366,12 @@ class preprocess:
         df["交易筆棟數-車位"] = df["交易筆棟數"].str.extract(r"車位(\d+)").astype(int)
         
         df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
+        df = df.dropna(subset=["移轉層次"]).reset_index(drop=True)
+
         # df["建物現況格局-房"] = df["建物現況格局-房"].parallel_apply(self.filter_outliers,min_val=0, max_val=33)
         # df["建物現況格局-廳"] = df["建物現況格局-廳"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
         # df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
-        # df = df.dropna(subset=["移轉層次","建物現況格局-房","建物現況格局-廳","建物現況格局-衛"]).reset_index(drop=True)
+        # df = df.dropna(subset=["建物現況格局-房","建物現況格局-廳","建物現況格局-衛"]).reset_index(drop=True)
 
         # debug = pd.DataFrame({
         #     "建物現況格局-衛": df["建物現況格局-衛"],
