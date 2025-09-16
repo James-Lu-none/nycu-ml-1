@@ -3,10 +3,8 @@ import os
 import pandas as pd
 import numpy as np
 import seaborn as sns
-import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
-import shutil
-import matplotlib
+from matplotlib import rcParams
 
 font_path = None
 for font in fm.findSystemFonts():
@@ -14,8 +12,8 @@ for font in fm.findSystemFonts():
         font_path = font
         break
 font_prop = fm.FontProperties(fname=font_path)
+rcParams['font.family'] = font_prop.get_name()
 
-matplotlib.rcParams['font.family'] = font_prop.get_name()
 class visualization:
     def __init__(self):
         self.best_output_path = 'history/best.csv'
