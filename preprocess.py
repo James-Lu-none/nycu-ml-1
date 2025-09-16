@@ -167,7 +167,7 @@ class preprocess:
     def run(self):
         self.pre_X, self.pre_Y = self.get_pre_data_path()
         X, Y = None, None
-        if self.reuse:
+        if self.reuse and os.path.exists(self.pre_X) and os.path.exists(self.pre_Y):
             print("Loading preprocessed data...")
             X = pd.read_csv(self.pre_X)
             Y = pd.read_csv(self.pre_Y)
