@@ -330,8 +330,6 @@ class preprocess:
         df["month"] = df["交易年月日"].dt.month
         df["weekday"] = df["交易年月日"].dt.weekday
 
-        df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
-
         df["交易筆棟數-土地"] = df["交易筆棟數"].str.extract(r"土地(\d+)").astype(int)
         df["交易筆棟數-建物"] = df["交易筆棟數"].str.extract(r"建物(\d+)").astype(int)
         df["交易筆棟數-車位"] = df["交易筆棟數"].str.extract(r"車位(\d+)").astype(int)
