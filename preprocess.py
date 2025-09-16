@@ -187,17 +187,8 @@ class preprocess:
         else:
             raise ValueError(f"Unknown version {self.version}")
         
-        if self.test:
-            X = df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"])
-            Y = None
-        else:
-            X = df.drop(columns=["總價元", "編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"])
-            Y = pd.to_numeric(df["總價元"], errors="coerce")
-
-        binary_mapping = {"有": 1, "無": 0}
-
         for col in self.binary_features:
-            X[col] = X[col].map(binary_mapping)
+            df[col] = df[col].map({"有": 1, "無": 0})
         
         numeric_transformer = Pipeline(steps=[
             ("scaler", StandardScaler())
@@ -215,6 +206,10 @@ class preprocess:
             remainder="drop"
         )
         print("perform data transformation...")
+        
+        X = df.drop(columns=["總價元"])
+        Y = df["總價元"]
+
         X = preprocessor.fit_transform(X)
 
         print("saving preprocessed data...")
@@ -235,9 +230,9 @@ class preprocess:
 
             X.to_csv(self.pre_X, index=False)
             Y.to_csv(self.pre_Y, index=False)
-
+        
         X.columns = [str(i) for i in range(X.shape[1])]
-        print("done.")
+        return X, Y
         
     def preprocess_v1(self):
         self.numeric_features = [
@@ -265,6 +260,7 @@ class preprocess:
         df["month"] = df["交易年月日"].dt.month
         df["weekday"] = df["交易年月日"].dt.weekday
 
+        df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"], inplace=True)
         return df
     
     def preprocess_v2(self):
@@ -292,7 +288,8 @@ class preprocess:
         df["weekday"] = df["交易年月日"].dt.weekday
 
         df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
-        
+
+        df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"], inplace=True)
         return df
 
     def preprocess_v3(self):
@@ -325,7 +322,8 @@ class preprocess:
         df["交易筆棟數-土地"] = df["交易筆棟數"].str.extract(r"土地(\d+)").astype(int)
         df["交易筆棟數-建物"] = df["交易筆棟數"].str.extract(r"建物(\d+)").astype(int)
         df["交易筆棟數-車位"] = df["交易筆棟數"].str.extract(r"車位(\d+)").astype(int)
-        
+
+        df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"], inplace=True)
         return df
     
     def preprocess_v4(self):
@@ -372,6 +370,7 @@ class preprocess:
         # })
         # debug.to_csv("debug.csv", index=False)
 
+        df.drop(columns=["編號", "土地位置建物門牌", "交易年月日", "備註", "解約情形", "建案名稱", "棟及號", "建築完成年月", "交易筆棟數"], inplace=True)
         return df
     
 if __name__ == "__main__":
