@@ -231,6 +231,7 @@ class preprocess:
                     X = X.sample(n=self.nrows, random_state=42)
                     Y = Y.sample(n=self.nrows, random_state=42)
 
+                # when saving preprocessed data, feature names are always kept
                 X.to_csv(self.pre_X, index=False)
                 Y.to_csv(self.pre_Y, index=False)
         if not self.keep_feature_names:
