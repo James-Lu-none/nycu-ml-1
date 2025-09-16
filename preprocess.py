@@ -223,7 +223,7 @@ class preprocess:
                 Y = None
             else:
                 X = df.drop(columns=["總價元"])
-                Y = df["總價元"]
+                Y = df["總價元"].to_numpy()
                 X = preprocessor.fit_transform(X)
 
                 mask = (Y != 0).squeeze()   # make sure it's a boolean Series
