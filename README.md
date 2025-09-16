@@ -25,35 +25,81 @@ Train R²: 0.9850859524376807
 Test R²: 0.8356950745726461
 ```
 
-## xgboost v3
+## xgboost
+
+### v3
 
 ```
-X shape: (455724, 350)
-Y shape: (455724,)
-/home/user/workspace/.venv/lib/python3.12/site-packages/xgboost/core.py:729: UserWarning: [18:00:43] WARNING: /workspace/src/common/error_msg.cc:58: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
-Potential solutions:
+(.venv) user@super:~/workspace/1-taiwan-house-sale-price-prediction-challenge-James-Lu-none$ python3 train.py --reuse True --version v3 --model_choice xgboost
+INFO: Pandarallel will run on 24 workers.
+INFO: Pandarallel will use Memory file system to transfer data between the main process and workers.
+pre_X: data/pre-X/v3/None
+pre_Y: data/pre-Y/v3/None
+Loading preprocessed data...
+Dropping feature names...
+type of X: <class 'pandas.core.frame.DataFrame'>
+type of Y: <class 'pandas.core.frame.DataFrame'>
+X and Y should be <class 'pandas.core.frame.DataFrame'>
+X shape: (467717, 353)
+Y shape: (467717, 1)
+Fitting 5 folds for each of 1 candidates, totalling 5 fits
+[CV] END .learning_rate=0.05, max_depth=20, n_estimators=700; total time=  45.0s
+[CV] END .learning_rate=0.05, max_depth=20, n_estimators=700; total time=  44.4s
+[CV] END .learning_rate=0.05, max_depth=20, n_estimators=700; total time=  45.6s
+[CV] END .learning_rate=0.05, max_depth=20, n_estimators=700; total time=  44.1s
+[CV] END .learning_rate=0.05, max_depth=20, n_estimators=700; total time=  46.3s
+Best parameters: {'learning_rate': 0.05, 'max_depth': 20, 'n_estimators': 700}
+Best CV MAE score: -705519.0
+Best R2 score: 0.814229691028595
+Test MAE: 699937.125
+Test R2: 0.8194459676742554
+Removing previous preprocessed data...
+Loading test data...
+testdata_len: 47073, traindata_len: 455787, validdata_len: 11994
+processing data...
+perform data transformation...
+Dropping feature names...
+type of X: <class 'pandas.core.frame.DataFrame'>
+type of Y: <class 'NoneType'>
+X and Y should be <class 'pandas.core.frame.DataFrame'>
+X shape: (47073, 353)
+Predicted Y shape: (47073,)
 
-- Use a data structure that matches the device ordinal in the booster.
-- Set the device for booster before call to inplace_predict.
-
-This warning will only be shown once.
-
-  return func(**kwargs)
-Train R²: 0.9969009160995483
-Test R²: 0.9507021307945251
+(.venv) user@super:~/workspace/1-taiwan-house-sale-price-prediction-challenge-James-Lu-none$ python3 train.py --reuse True --version v3 --model_choice xgboost
+INFO: Pandarallel will run on 24 workers.
+INFO: Pandarallel will use Memory file system to transfer data between the main process and workers.
+pre_X: data/pre-X/v3/None
+pre_Y: data/pre-Y/v3/None
+Loading preprocessed data...
+Dropping feature names...
+type of X: <class 'pandas.core.frame.DataFrame'>
+type of Y: <class 'pandas.core.frame.DataFrame'>
+X and Y should be <class 'pandas.core.frame.DataFrame'>
+X shape: (467717, 353)
+Y shape: (467717, 1)
+Fitting 5 folds for each of 1 candidates, totalling 5 fits
+[CV] END .learning_rate=0.05, max_depth=20, n_estimators=500; total time=  34.3s
+[CV] END .learning_rate=0.05, max_depth=20, n_estimators=500; total time=  34.1s
+[CV] END .learning_rate=0.05, max_depth=20, n_estimators=500; total time=  34.3s
+[CV] END .learning_rate=0.05, max_depth=20, n_estimators=500; total time=  33.7s
+[CV] END .learning_rate=0.05, max_depth=20, n_estimators=500; total time=  35.1s
+Best parameters: {'learning_rate': 0.05, 'max_depth': 20, 'n_estimators': 500}
+Best CV MAE score: -762360.7
+Best R2 score: 0.8135130286216736
+Test MAE: 758139.5625
+Test R2: 0.8191909790039062
+Removing previous preprocessed data...
+Loading test data...
+testdata_len: 47073, traindata_len: 455787, validdata_len: 11994
+processing data...
+perform data transformation...
+Dropping feature names...
+type of X: <class 'pandas.core.frame.DataFrame'>
+type of Y: <class 'NoneType'>
+X and Y should be <class 'pandas.core.frame.DataFrame'>
+X shape: (47073, 353)
+Predicted Y shape: (47073,)
 ```
 
-```
-X shape: (467717, 350)
-Y shape: (467717,)
-/home/user/workspace/.venv/lib/python3.12/site-packages/xgboost/core.py:729: UserWarning: [18:02:40] WARNING: /workspace/src/common/error_msg.cc:58: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
-Potential solutions:
-- Use a data structure that matches the device ordinal in the booster.
-- Set the device for booster before call to inplace_predict.
+### v4
 
-This warning will only be shown once.
-
-  return func(**kwargs)
-Train R²: 0.9961031675338745
-Test R²: 0.9414263963699341
-```
