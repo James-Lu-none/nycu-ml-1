@@ -212,15 +212,15 @@ class preprocess:
             )
             print("perform data transformation...")            
             if self.test:
+                X = df
                 X = preprocessor.fit_transform(X)
-
-                X = X.head(self.testdata_len)
+                X = X[:self.testdata_len]
                 Y = None
             else:
                 X = df.drop(columns=["總價元"])
                 Y = df["總價元"]
                 X = preprocessor.fit_transform(X)
-                
+
                 mask = (Y != 0).squeeze()   # make sure it's a boolean Series
                 X = X[mask]
                 Y = Y[mask]
