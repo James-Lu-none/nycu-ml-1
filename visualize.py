@@ -27,8 +27,9 @@ class visualization:
         self.reuse = reuse
         self.best_output_pd = pd.read_csv(self.best_output_path)
         self.preprocessor = preprocess(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version, keep_feature_names=True)
-    
         os.makedirs(self.images_path, exist_ok=True)
+        self.X = None
+        self.Y = None
 
     def plot_best_output(self):
         plt.figure(figsize=(12, 6))
@@ -71,8 +72,13 @@ class visualization:
         plt.savefig(os.path.join(self.images_path, f'output_{self.version}.png'))
         plt.show()
     
-    def plot_correlation(self, features=None, feature_type=''):        
-        X, Y = self.preprocessor.run()
+    def plot_correlation(self, features=None, feature_type=''):
+        if self.X is None or self.Y is None:
+            self.X, self.Y = self.preprocessor.run()
+            print("X shape:", self.X.shape)
+            print("Y shape:", self.Y.shape)
+
+        X, Y = self.X.copy(), self.Y.copy()
         df = pd.concat([X, Y], axis=1)
         # only take n rows
         # df = df.sample(n=min(50000, len(df)), random_state=42)
