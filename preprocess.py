@@ -230,6 +230,8 @@ class preprocess:
                     df = self.preprocess_v3()
                 case "v4":
                     df = self.preprocess_v4()
+                case "v5":
+                    df = self.preprocess_v5()
                 case _:
                     raise ValueError(f"Unknown version {self.version}")
             
@@ -415,7 +417,7 @@ class preprocess:
         self.numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
             "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
-            "移轉層次", "總樓層數", "車位移轉總面積平方公尺", "year", "month", "weekday",
+            "總樓層數", "車位移轉總面積平方公尺", "year", "month", "weekday",
             "交易筆棟數-土地", "交易筆棟數-建物", "交易筆棟數-車位"
         ]
 
@@ -445,8 +447,8 @@ class preprocess:
         df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
         df = df.dropna(subset=["建物現況格局-房","建物現況格局-廳","建物現況格局-衛"]).reset_index(drop=True)
 
-        df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
-        df = df.dropna(subset=["移轉層次"]).reset_index(drop=True)
+        # df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
+        # df = df.dropna(subset=["移轉層次"]).reset_index(drop=True)
 
         # debug = pd.DataFrame({
         #     "建物現況格局-衛": df["建物現況格局-衛"],
