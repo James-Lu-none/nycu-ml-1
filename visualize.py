@@ -96,7 +96,7 @@ class visualization:
         
         corr_matrix = df[top_features + ['總價元']].corr()
         
-        plt.figure(figsize=(20, 20))
+        plt.figure(figsize=(20, 16))
         sns.heatmap(corr_matrix, annot=True, cmap="coolwarm", vmin=-1, vmax=1)
         plt.title("Correlation Heatmap")
         plt.savefig(os.path.join(self.images_path, f'correlation_heatmap_{self.version}.png'))
@@ -106,7 +106,7 @@ class visualization:
         n_features = len(top_features)
         n_cols = 4  # number of columns in the grid
         n_rows = (n_features + n_cols - 1) // n_cols  # compute required rows
-
+        plt.figure(figsize=(5 * n_cols, 4 * n_rows))
         for i, col in enumerate(top_features, 1):
             plt.subplot(n_rows, n_cols, i)
             hb = plt.hexbin(df[col], df['總價元'], 
@@ -135,9 +135,9 @@ if __name__ == "__main__":
     reuse = args.reuse
     if nrows == -1:
         nrows = None
-
-    # target_features = ["num__總樓層數"]
+    
     target_features = None
+    target_features = ["num__建物現況格局-房", "num__建物現況格局-衛", "num__建物現況格局-廳"]
     
     visualizer = visualization(nrows=nrows, reuse=reuse, version="")
     visualizer.plot_output()
