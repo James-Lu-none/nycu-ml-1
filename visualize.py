@@ -71,40 +71,47 @@ class visualization:
         plt.savefig(os.path.join(self.images_path, f'output_{self.version}.png'))
         plt.show()
     
-    def plot_correlation(self, features=None):        
+    def plot_correlation(self, features=None, feature_type=''):        
         X, Y = self.preprocessor.run()
         df = pd.concat([X, Y], axis=1)
         # only take n rows
         # df = df.sample(n=min(50000, len(df)), random_state=42)
         print(f"Data shape for correlation: {df.shape}")
-        X_all_col = X.columns.tolist()
-        non_constant_cols = []
-        for col in X_all_col:
-            if df[col].std() > 0 and not pd.isna(df[col].std()):
-                non_constant_cols.append(col)
-            else:
-                print(f"Removing constant column: {col}")
-        X_all_col = non_constant_cols
-        correlation_with_y = df[X_all_col].corrwith(df['總價元']).sort_values(ascending=False)
 
-        top_n = 36
-        
-        top_features = correlation_with_y.head(top_n).index.tolist()
-
+        target_features = None
         if features is not None:
-            top_features = features
-        
+            target_features = features
+        else:
+            target_features = X.columns.tolist()
+
+            # remove constant columns
+            target_features = [
+                col for col in target_features
+                if df[col].std() > 0 and not pd.isna(df[col].std())
+            ]
+
+            target_features = [
+                col for col in target_features
+                if col.startswith(feature_type)
+            ]
+
+        # drop df columns not in target_features
+        df = df[target_features + ['總價元']]
+
+        correlation_with_y = df[target_features].corrwith(df['總價元']).sort_values(ascending=False)
+        print(f"correlation_with_y:\n{correlation_with_y}")
+        top_features = correlation_with_y.head(36).index.tolist()
         corr_matrix = df[top_features + ['總價元']].corr()
         
         plt.figure(figsize=(20, 16))
         sns.heatmap(corr_matrix, annot=True, cmap="coolwarm", vmin=-1, vmax=1)
         plt.title("Correlation Heatmap")
-        plt.savefig(os.path.join(self.images_path, f'correlation_heatmap_{self.version}.png'))
+        plt.savefig(os.path.join(self.images_path, f'{feature_type}_correlation_heatmap_{self.version}.png'))
         plt.show()
         plt.clf()
         
         n_features = len(top_features)
-        n_cols = 6  # number of columns in the grid
+        n_cols = int(np.ceil(np.sqrt(n_features)))
         n_rows = (n_features + n_cols - 1) // n_cols  # compute required rows
         plt.figure(figsize=(5 * n_cols, 4 * n_rows))
         for i, col in enumerate(top_features, 1):
@@ -120,7 +127,7 @@ class visualization:
             plt.ylabel("總價元")
 
         plt.tight_layout()
-        plt.savefig(os.path.join(self.images_path, f'correlation_scatter_{self.version}.png'))
+        plt.savefig(os.path.join(self.images_path, f'{feature_type}_correlation_scatter_{self.version}.png'))
         plt.show()
         plt.clf()
                 
@@ -147,5 +154,6 @@ if __name__ == "__main__":
     for ver in versions:
         visualizer_ver = visualization(nrows=nrows, reuse=reuse, version=ver)
         visualizer_ver.plot_output()
-        visualizer_ver.plot_correlation(target_features)
+        visualizer_ver.plot_correlation(target_features, feature_type='cat')
+        visualizer_ver.plot_correlation(target_features, feature_type='num')
         visualizer_ver.plot_best_output()
