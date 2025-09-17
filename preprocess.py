@@ -461,7 +461,11 @@ class preprocess:
         df["建物現況格局-房"] = df["建物現況格局-房"].parallel_apply(self.filter_outliers,min_val=0, max_val=33)
         df["建物現況格局-廳"] = df["建物現況格局-廳"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
         df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
-        df = df.dropna(subset=["建物現況格局-房","建物現況格局-廳","建物現況格局-衛"]).reset_index(drop=True)
+        
+        df["土地移轉總面積平方公尺"] = df["土地移轉總面積平方公尺"].parallel_apply(self.filter_outliers,min_val=0, max_val=10000)
+        df["總價元"] = df["總價元"].parallel_apply(self.filter_outliers,min_val=0, max_val=1e9)
+
+        df = df.dropna(subset=["建物現況格局-房","建物現況格局-廳","建物現況格局-衛","土地移轉總面積平方公尺","總價元"]).reset_index(drop=True)
 
         # df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
         # df = df.dropna(subset=["移轉層次"]).reset_index(drop=True)
