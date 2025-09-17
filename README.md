@@ -41,6 +41,56 @@ python3 preprocess.py --reuse --version v4
 python3 visualize.py
 ```
 
+## train time estimation
+
+```log
+<!-- xgboost v3 -->
+X shape: (467717, 534)
+Y shape: (467717, 1)
+[CV] END .learning_rate=0.01, max_depth=20, n_estimators=500; total time= 1.2min
+[CV] END .learning_rate=0.01, max_depth=20, n_estimators=500; total time= 1.1min
+[CV] END .learning_rate=0.01, max_depth=20, n_estimators=500; total time= 1.1min
+[CV] END .learning_rate=0.01, max_depth=20, n_estimators=500; total time= 1.4min
+[CV] END .learning_rate=0.01, max_depth=20, n_estimators=750; total time= 1.3min
+[CV] END .learning_rate=0.01, max_depth=20, n_estimators=750; total time= 1.4min
+[CV] END .learning_rate=0.01, max_depth=20, n_estimators=750; total time= 1.4min
+[CV] END .learning_rate=0.01, max_depth=20, n_estimators=750; total time= 1.4min
+[CV] END .learning_rate=0.01, max_depth=20, n_estimators=750; total time= 1.7min
+[CV] END learning_rate=0.01, max_depth=20, n_estimators=1000; total time= 1.6min
+[CV] END learning_rate=0.01, max_depth=20, n_estimators=1000; total time= 1.7min
+[CV] END learning_rate=0.01, max_depth=20, n_estimators=1000; total time= 1.6min
+[CV] END learning_rate=0.01, max_depth=20, n_estimators=1000; total time= 1.7min
+[CV] END learning_rate=0.01, max_depth=20, n_estimators=1000; total time= 2.0min
+[CV] END .learning_rate=0.01, max_depth=30, n_estimators=500; total time= 5.9min
+[CV] END .learning_rate=0.01, max_depth=30, n_estimators=500; total time= 6.0min
+[CV] END .learning_rate=0.01, max_depth=30, n_estimators=500; total time= 5.9min
+[CV] END .learning_rate=0.01, max_depth=30, n_estimators=500; total time= 5.9min
+[CV] END .learning_rate=0.01, max_depth=30, n_estimators=500; total time= 6.6min
+[CV] END .learning_rate=0.01, max_depth=30, n_estimators=750; total time= 7.2min
+[CV] END .learning_rate=0.01, max_depth=30, n_estimators=750; total time= 7.3min
+[CV] END .learning_rate=0.01, max_depth=30, n_estimators=750; total time= 7.2min
+[CV] END .learning_rate=0.01, max_depth=30, n_estimators=750; total time= 7.4min
+[CV] END .learning_rate=0.01, max_depth=30, n_estimators=750; total time= 8.3min
+[CV] END learning_rate=0.01, max_depth=30, n_estimators=1000; total time= 8.0min
+[CV] END learning_rate=0.01, max_depth=30, n_estimators=1000; total time= 8.1min
+[CV] END learning_rate=0.01, max_depth=30, n_estimators=1000; total time= 8.0min
+[CV] END learning_rate=0.01, max_depth=30, n_estimators=1000; total time= 8.4min
+[CV] END learning_rate=0.01, max_depth=30, n_estimators=1000; total time= 9.3min
+[CV] END .learning_rate=0.01, max_depth=40, n_estimators=500; total time=13.1min
+[CV] END .learning_rate=0.01, max_depth=40, n_estimators=500; total time=13.2min
+[CV] END .learning_rate=0.01, max_depth=40, n_estimators=500; total time=13.2min
+[CV] END .learning_rate=0.01, max_depth=40, n_estimators=500; total time=13.2min
+[CV] END .learning_rate=0.01, max_depth=40, n_estimators=500; total time=13.9min
+[CV] END .learning_rate=0.01, max_depth=40, n_estimators=750; total time=17.7min
+[CV] END .learning_rate=0.01, max_depth=40, n_estimators=750; total time=18.1min
+[CV] END .learning_rate=0.01, max_depth=40, n_estimators=750; total time=17.9min
+[CV] END .learning_rate=0.01, max_depth=40, n_estimators=750; total time=18.3min
+[CV] END .learning_rate=0.01, max_depth=40, n_estimators=750; total time=19.7min
+[CV] END learning_rate=0.01, max_depth=40, n_estimators=1000; total time=20.3min
+[CV] END learning_rate=0.01, max_depth=40, n_estimators=1000; total time=20.5min
+[CV] END learning_rate=0.01, max_depth=40, n_estimators=1000; total time=20.5min
+```
+
 ## RandomForestRegressor
 
 ```
