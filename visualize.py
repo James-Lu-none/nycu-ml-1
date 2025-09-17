@@ -87,7 +87,7 @@ class visualization:
         X_all_col = non_constant_cols
         correlation_with_y = df[X_all_col].corrwith(df['總價元']).sort_values(ascending=False)
 
-        top_n = 20
+        top_n = 36
         
         top_features = correlation_with_y.head(top_n).index.tolist()
 
@@ -104,7 +104,7 @@ class visualization:
         plt.clf()
         
         n_features = len(top_features)
-        n_cols = 4  # number of columns in the grid
+        n_cols = 6  # number of columns in the grid
         n_rows = (n_features + n_cols - 1) // n_cols  # compute required rows
         plt.figure(figsize=(5 * n_cols, 4 * n_rows))
         for i, col in enumerate(top_features, 1):
@@ -137,7 +137,7 @@ if __name__ == "__main__":
         nrows = None
     
     target_features = None
-    target_features = ["num__建物現況格局-房", "num__建物現況格局-衛", "num__建物現況格局-廳"]
+    # target_features = ["num__建物現況格局-房", "num__建物現況格局-衛", "num__建物現況格局-廳"]
     
     visualizer = visualization(nrows=nrows, reuse=reuse, version="")
     visualizer.plot_output()
