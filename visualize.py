@@ -143,17 +143,9 @@ if __name__ == "__main__":
     visualizer.plot_output()
     visualizer.plot_best_output()
 
-    visualizer_v2 = visualization(nrows=nrows, reuse=reuse, version="v2")
-    visualizer_v2.plot_output()
-    visualizer_v2.plot_correlation(target_features)
-    visualizer_v2.plot_best_output()
-
-    visualizer_v3 = visualization(nrows=nrows, reuse=reuse, version="v3")
-    visualizer_v3.plot_output()
-    visualizer_v3.plot_correlation(target_features)
-    visualizer_v3.plot_best_output()
-
-    visualizer_v4 = visualization(nrows=nrows, reuse=reuse, version="v4")
-    visualizer_v4.plot_output()
-    visualizer_v4.plot_correlation(target_features)
-    visualizer_v4.plot_best_output()
+    versions = ["v2", "v3", "v4", "v5"]
+    for ver in versions:
+        visualizer_ver = visualization(nrows=nrows, reuse=reuse, version=ver)
+        visualizer_ver.plot_output()
+        visualizer_ver.plot_correlation(target_features)
+        visualizer_ver.plot_best_output()
