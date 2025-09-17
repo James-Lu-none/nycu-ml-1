@@ -18,56 +18,93 @@ testdata_path = os.path.join(data_path, 'test-reindex-test-v2.1.xlsx')
 os.makedirs(data_path, exist_ok=True)
 
 floor_map = {
+    "1、2F": 2,
+    "1~3F": 3,
+    "1~3樓": 3,
+    "1+2層": 2,
+    "12層&13層&14層": 3,
+    "1F+2F": 2,
+    "1至3層": 3,
+    "1層+2層": 2,
+    "1層-2層": 2,
+    "6樓": 1,
+    "7樓": 1,
+    "8樓": 1,
+    "一、二層": 2,
+    "一，二層": 2,
+    "一層+二層": 2,
+    "一層，一層夾層": 1.5,
+    "地上001層、夾層001層": 1.5,  
+    "一樓＋夾層": 1.5,
+    "壹層、貳層": 2,
+    "壹層、二層": 2,
+    "一層+二層+三層+四層": 4,
+    "二十三層及二十四層": 2,
+    "地下層": 1,
+    "一~三層": 3,
+    "一.二樓": 2,
+    "一二樓": 2,
+    "一至三層": 3,
+    "地下一層": 1,
+    "地下二層": 1,
+    "地下三層": 1,
+    "地下四層": 1,
+    "地下五層": 1,
+    "地下六層": 1,
+    "地下一層至地上六層": 7,
+    "壹層+二層": 2,
+    "三層，四層": 2,
+    "二層+三層": 2,
     "一層": 1,
-    "二層": 2,
-    "三層": 3,
-    "四層": 4,
-    "五層": 5,
-    "六層": 6,
-    "七層": 7,
-    "八層": 8,
-    "九層": 9,
-    "十層": 10,
-    "十一層": 11,
-    "十二層": 12,
-    "十三層": 13,
-    "十四層": 14,
-    "十五層": 15,
-    "十六層": 16,
-    "十七層": 17,
-    "十八層": 18,
-    "十九層": 19,
-    "二十層": 20,
-    "二十一層": 21,
-    "二十二層": 22,
-    "二十三層": 23,
-    "二十四層": 24,
-    "二十五層": 25,
-    "二十六層": 26,
-    "二十七層": 27,
-    "二十八層": 28,
-    "二十九層": 29,
-    "三十層": 30,
-    "三十一層": 31,
-    "三十二層": 32,
-    "三十三層": 33,
-    "三十四層": 34,
-    "三十五層": 35,
-    "三十六層": 36,
-    "三十七層": 37,
-    "三十八層": 38,
-    "三十九層": 39,
-    "四十層": 40,
-    "四十一層": 41,
-    "四十二層": 42,
-    "四十三層": 43,
-    "四十四層": 44,
-    "四十五層": 45,
-    "四十六層": 46,
-    "四十七層": 47,
-    "四十八層": 48,
-    "四十九層": 49,
-    "五十層": 50,
+    "二層": 1,
+    "三層": 1,
+    "四層": 1,
+    "五層": 1,
+    "六層": 1,
+    "七層": 1,
+    "八層": 1,
+    "九層": 1,
+    "十層": 1,
+    "十一層": 1,
+    "十二層": 1,
+    "十三層": 1,
+    "十四層": 1,
+    "十五層": 1,
+    "十六層": 1,
+    "十七層": 1,
+    "十八層": 1,
+    "十九層": 1,
+    "二十層": 1,
+    "二十一層": 1,
+    "二十二層": 1,
+    "二十三層": 1,
+    "二十四層": 1,
+    "二十五層": 1,
+    "二十六層": 1,
+    "二十七層": 1,
+    "二十八層": 1,
+    "二十九層": 1,
+    "三十層": 1,
+    "三十一層": 1,
+    "三十二層": 1,
+    "三十三層": 1,
+    "三十四層": 1,
+    "三十五層": 1,
+    "三十六層": 1,
+    "三十七層": 1,
+    "三十八層": 1,
+    "三十九層": 1,
+    "四十層": 1,
+    "四十一層": 1,
+    "四十二層": 1,
+    "四十三層": 1,
+    "四十四層": 1,
+    "四十五層": 1,
+    "四十六層": 1,
+    "四十七層": 1,
+    "四十八層": 1,
+    "四十九層": 1,
+    "五十層": 1,
 }
 
 class preprocess:
@@ -149,7 +186,7 @@ class preprocess:
     
     def map_floor(self, row):
         row.str.strip()
-        if row["移轉層次"] == "全":
+        if row["移轉層次"] == "全" or row["移轉層次"] == "全部" or row["移轉層次"] == "見其它登記事項" or row["移轉層次"] == "見使用執照":
             return int(row["總樓層數"])
         else:
             return floor_map.get(row["移轉層次"], np.nan)
@@ -337,7 +374,44 @@ class preprocess:
         return df
     
     def preprocess_v4(self):
-        # this version inherits v3, but filter out some outliers in "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛" and "移轉層次"
+        # this version inherits v3, but filter out some outliers in "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛"
+        self.numeric_features = [
+            "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
+            "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
+            "總樓層數", "車位移轉總面積平方公尺", "year", "month", "weekday",
+            "交易筆棟數-土地", "交易筆棟數-建物", "交易筆棟數-車位"
+        ]
+
+        self.categorical_features = [
+            "鄉鎮市區", "交易標的", "都市土地使用分區", 
+            "非都市土地使用分區", "非都市土地使用編定",
+            "建物型態", "主要用途", "主要建材", 
+            "車位類別", "移轉層次"
+        ]
+
+        self.binary_features = ["建物現況格局-隔間", "有無管理組織"]
+
+        df = self.data
+        print("processing data...")
+        df["交易年月日"] = df["交易年月日"].parallel_apply(self.roc_to_ad)
+        df = df.dropna(subset=["交易年月日"]).reset_index(drop=True)
+        df["year"] = df["交易年月日"].dt.year
+        df["month"] = df["交易年月日"].dt.month
+        df["weekday"] = df["交易年月日"].dt.weekday
+
+        df["交易筆棟數-土地"] = df["交易筆棟數"].str.extract(r"土地(\d+)").astype(int)
+        df["交易筆棟數-建物"] = df["交易筆棟數"].str.extract(r"建物(\d+)").astype(int)
+        df["交易筆棟數-車位"] = df["交易筆棟數"].str.extract(r"車位(\d+)").astype(int)
+        
+        df["建物現況格局-房"] = df["建物現況格局-房"].parallel_apply(self.filter_outliers,min_val=0, max_val=33)
+        df["建物現況格局-廳"] = df["建物現況格局-廳"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
+        df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
+        df = df.dropna(subset=["建物現況格局-房","建物現況格局-廳","建物現況格局-衛"]).reset_index(drop=True)
+
+        return df
+    
+    def preprocess_v5(self):
+        # this version inherits v4, but try to convert "移轉層次" to numeric feature
         self.numeric_features = [
             "土地移轉總面積平方公尺", "建物移轉總面積平方公尺", 
             "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛",
@@ -366,13 +440,13 @@ class preprocess:
         df["交易筆棟數-建物"] = df["交易筆棟數"].str.extract(r"建物(\d+)").astype(int)
         df["交易筆棟數-車位"] = df["交易筆棟數"].str.extract(r"車位(\d+)").astype(int)
         
+        df["建物現況格局-房"] = df["建物現況格局-房"].parallel_apply(self.filter_outliers,min_val=0, max_val=33)
+        df["建物現況格局-廳"] = df["建物現況格局-廳"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
+        df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
+        df = df.dropna(subset=["建物現況格局-房","建物現況格局-廳","建物現況格局-衛"]).reset_index(drop=True)
+
         df["移轉層次"] = df.parallel_apply(self.map_floor, axis=1)
         df = df.dropna(subset=["移轉層次"]).reset_index(drop=True)
-
-        # df["建物現況格局-房"] = df["建物現況格局-房"].parallel_apply(self.filter_outliers,min_val=0, max_val=33)
-        # df["建物現況格局-廳"] = df["建物現況格局-廳"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
-        # df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
-        # df = df.dropna(subset=["建物現況格局-房","建物現況格局-廳","建物現況格局-衛"]).reset_index(drop=True)
 
         # debug = pd.DataFrame({
         #     "建物現況格局-衛": df["建物現況格局-衛"],
@@ -385,6 +459,7 @@ class preprocess:
         return df
     
 if __name__ == "__main__":
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--nrows", type=int, default=-1, help="number of rows to read from training data")
     parser.add_argument("--reuse", action="store_true", help="reuse previous preprocessed data")
