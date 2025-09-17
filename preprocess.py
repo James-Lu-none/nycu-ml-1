@@ -130,15 +130,14 @@ class preprocess:
             print("Loading test data...")
             df1 = pd.read_excel(testdata_path)
             self.testdata_len = len(df1)
+            df1["總價元"] = 0
 
             # in order to migitate feature_names mismatch, we have to append the vaild and training data below to have the full feature parsed
             df2 = pd.read_excel(traindata_path)
             self.traindata_len = len(df2)
-            df2.drop(columns=["總價元"], inplace=True)
 
             df3 = pd.read_excel(validdata_path)
             self.validdata_len = len(df3)
-            df3.drop(columns=["總價元"], inplace=True)
             
             print(f"testdata_len: {self.testdata_len}, traindata_len: {self.traindata_len}, validdata_len: {self.validdata_len}")
             return pd.concat([df1, df2, df3], ignore_index=True)
@@ -210,8 +209,8 @@ class preprocess:
     def filter_outliers(self, value, min_val=0, max_val=33):
         try:
             v = float(value)
-            if v.is_integer() and min_val <= v <= max_val:
-                return int(v)
+            if min_val <= v <= max_val:
+                return v
             else:
                 return np.nan
         except (ValueError, TypeError):
@@ -463,7 +462,7 @@ class preprocess:
         df["建物現況格局-衛"] = df["建物現況格局-衛"].parallel_apply(self.filter_outliers,min_val=0, max_val=11)
         
         df["土地移轉總面積平方公尺"] = df["土地移轉總面積平方公尺"].parallel_apply(self.filter_outliers,min_val=0, max_val=10000)
-        df["總價元"] = df["總價元"].parallel_apply(self.filter_outliers,min_val=0, max_val=1e9)
+        df["總價元"] = df["總價元"].parallel_apply(self.filter_outliers,min_val=0, max_val=2e9)
 
         df = df.dropna(subset=["建物現況格局-房","建物現況格局-廳","建物現況格局-衛","土地移轉總面積平方公尺","總價元"]).reset_index(drop=True)
 
