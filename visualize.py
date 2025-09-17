@@ -136,21 +136,24 @@ if __name__ == "__main__":
     if nrows == -1:
         nrows = None
 
+    # target_features = ["num__總樓層數"]
+    target_features = None
+    
     visualizer = visualization(nrows=nrows, reuse=reuse, version="")
     visualizer.plot_output()
     visualizer.plot_best_output()
 
     visualizer_v2 = visualization(nrows=nrows, reuse=reuse, version="v2")
     visualizer_v2.plot_output()
-    visualizer_v2.plot_correlation(["num__總樓層數"])
+    visualizer_v2.plot_correlation(target_features)
     visualizer_v2.plot_best_output()
 
     visualizer_v3 = visualization(nrows=nrows, reuse=reuse, version="v3")
     visualizer_v3.plot_output()
-    visualizer_v3.plot_correlation(["num__總樓層數"])
+    visualizer_v3.plot_correlation(target_features)
     visualizer_v3.plot_best_output()
 
     visualizer_v4 = visualization(nrows=nrows, reuse=reuse, version="v4")
     visualizer_v4.plot_output()
-    visualizer_v4.plot_correlation(["num__總樓層數"])
+    visualizer_v4.plot_correlation(target_features)
     visualizer_v4.plot_best_output()
