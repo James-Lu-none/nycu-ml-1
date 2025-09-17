@@ -176,12 +176,28 @@ class preprocess:
         return pre_X, pre_Y
     
     def roc_to_ad(self, roc_int):
-        if not str(roc_int).isdigit() or len(str(roc_int)) != 7:
+        if not str(roc_int).isdigit():
+            # print(f"Invalid ROC date: {roc_int}")
             return pd.NaT
-        roc_str = str(int(roc_int)).zfill(7)
+        
+        roc_str = str(int(roc_int))
+        if str(roc_int).isdigit() and len(roc_str) == 6:
+            # fill one zero at the front if the date is in the format of YYMMDD
+            roc_str = str(int(roc_int)).zfill(7)
+            # print(f"ROC date {roc_int} seems to be in YYMMDD format, converting to {roc_str}")
+        
         year = int(roc_str[:3]) + 1911
+        if year < 2000 or year > 2025:
+            # print(f"Unreasonable year in ROC date: {roc_int}")
+            return pd.NaT
         month = int(roc_str[3:5])
+        if month < 1 or month > 12:
+            # print(f"Unreasonable month in ROC date: {roc_int}")
+            return pd.NaT
         day = int(roc_str[5:7])
+        if day < 1 or day > 31:
+            # print(f"Unreasonable day in ROC date: {roc_int}")
+            return pd.NaT
         return pd.to_datetime(f"{year}-{month}-{day}", errors="coerce")
     
     def map_floor(self, row):
