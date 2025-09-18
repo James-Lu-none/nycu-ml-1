@@ -1,4 +1,5 @@
 import argparse
+import re
 from xgboost import XGBRegressor
 import pandas as pd
 import os
@@ -9,21 +10,21 @@ class predict:
     def __init__(self, model_choice=None, model=None, model_file=None, version=None):
         self.version = version
         self.model_choice = model_choice
+        self.model = model
+        self.model_file = model_file
+
         self.output_path = "output"
-        self.model_path = "model"
         self.data_path = "data"
 
         self.preprocess = preprocess(test=True, nrows=None, reuse=False, version=self.version, keep_feature_names=False)
         self.testdata_path = os.path.join(self.data_path, "test-reindex-test-v2.1.xlsx")
-        self.model = None
-        self.model_file = None
-        os.makedirs(self.output_path, exist_ok=True)
         
-        if model is not None:
-            self.model = model
-        elif model_file is not None:
+        os.makedirs(self.output_path, exist_ok=True)
+
+        if self.model_file is not None:
+            print("Overriding model by loading model from file:", self.model_file)
             self.load_model()
-        else:
+        elif self.model is None:
             raise ValueError("Either model_file or model must be provided.")
 
     def load_model(self):
@@ -60,7 +61,14 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     model_file = args.model_file
+    pattern = re.compile(r"\/([a-z])+$")
+    # extract model choice
     model_choice = model_file.split('-')[0]
+    model_choice = pattern.search(model_choice)
+    if model_choice:
+        model_choice = model_choice.group(1)
+    else:
+        raise ValueError("Cannot extract model choice from model file name.")
     version = model_file.split('-')[1]
     predictor = predict(model_choice=model_choice, model_file=model_file, version=version)
     predictor.run()
