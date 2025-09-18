@@ -1,3 +1,4 @@
+import argparse
 from xgboost import XGBRegressor
 import pandas as pd
 import os
@@ -21,7 +22,6 @@ class predict:
         if model is not None:
             self.model = model
         elif model_file is not None:
-            self.model_file = os.path.join(self.model_path, model_file)
             self.load_model()
         else:
             raise ValueError("Either model_file or model must be provided.")
@@ -55,6 +55,12 @@ class predict:
         Y.to_csv(os.path.join(self.output_path, f"pred_{self.version}_{self.model_choice}_{timestamp}.csv"), index=False)
 
 if __name__ == "__main__":
-    model_file = "xgboost-model-None-2025-09-15T05-28-27.joblib"
-    predictor = predict(model_choice="randomforest", model_file=model_file, version="v4")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model_file", type=str, required=True, help="model file")
+    args = parser.parse_args()
+
+    model_file = args.model_file
+    model_choice = model_file.split('-')[0]
+    version = model_file.split('-')[1]
+    predictor = predict(model_choice=model_choice, model_file=model_file, version=version)
     predictor.run()
