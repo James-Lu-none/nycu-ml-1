@@ -105,7 +105,7 @@ class visualization:
         df = df[target_features + ['總價元']]
 
         correlation_with_y = df[target_features].corrwith(df['總價元']).sort_values(ascending=False)
-        print(f"correlation_with_y:\n{correlation_with_y}")
+        # print(f"correlation_with_y:\n{correlation_with_y}")
         top_features = correlation_with_y.head(36).index.tolist()
         corr_matrix = df[top_features + ['總價元']].corr()
         
@@ -156,7 +156,7 @@ if __name__ == "__main__":
     visualizer.plot_output()
     visualizer.plot_best_output()
 
-    versions = ["v2", "v3", "v4", "v5"]
+    versions = ["v2", "v3", "v4", "v5", "v6"]
     for ver in versions:
         visualizer_ver = visualization(nrows=nrows, reuse=reuse, version=ver)
         visualizer_ver.plot_output()
