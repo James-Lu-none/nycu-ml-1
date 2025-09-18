@@ -5,6 +5,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import cupy
+from sklearn.utils import shuffle
 
 from preprocess import preprocess
 from predict import predict
@@ -71,10 +72,12 @@ class train:
         self.X, self.Y = self.preprocess.run()
         print("X shape:", self.X.shape)
         print("Y shape:", self.Y.shape)
+
+        # X_train, X_test, Y_train, Y_test = train_test_split(self.X, self.Y, test_size=0.2, random_state=42)
+        self.X, self.Y = shuffle(self.X, self.Y, random_state=42)
     
         self.get_model()
 
-        X_train, X_test, Y_train, Y_test = train_test_split(self.X, self.Y, test_size=0.2, random_state=42)
         cv_strategy = KFold(n_splits=5, shuffle=True, random_state=42)
 
         scoring = {
@@ -91,7 +94,7 @@ class train:
             verbose=2,
         )
 
-        grid_search.fit(X_train, Y_train)
+        grid_search.fit(self.X, self.Y)
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
 
         print("Training done at:", timestamp)
@@ -106,11 +109,11 @@ class train:
         sorted_results = results_df.sort_values('mean_test_MAE', ascending=True)
         sorted_results.to_csv(os.path.join(results_path, f'grid_{self.model_choice}_{self.version}_{timestamp}.csv'), index=False)
 
-        Y_pred = grid_search.best_estimator_.predict(X_test)
-        mae = mean_absolute_error(Y_test, Y_pred)
-        r2 = r2_score(Y_test, Y_pred)
-        print(f"Test MAE: {mae}")
-        print(f"Test R2: {r2}")
+        # Y_pred = grid_search.best_estimator_.predict(X_test)
+        # mae = mean_absolute_error(Y_test, Y_pred)
+        # r2 = r2_score(Y_test, Y_pred)
+        # print(f"Test MAE: {mae}")
+        # print(f"Test R2: {r2}")
         
         predictor = predict(model = grid_search.best_estimator_, model_choice=self.model_choice, version=self.version)
         predictor.run()
