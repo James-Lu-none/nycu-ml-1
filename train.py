@@ -1,6 +1,7 @@
 import os
 import argparse
 import joblib
+import copy
 
 import numpy as np
 import pandas as pd
@@ -279,16 +280,12 @@ class train:
         all_estimators = []
         for params in param_combinations:
             print("Training with params:", params)
-            est = np.copy.deepcopy(self.model)   # fresh clone
+            est = copy.deepcopy(self.model)   # fresh clone
             est.set_params(**params)
             est.fit(self.X, self.Y)
             all_estimators.append((params, est))
         
         predictor = predict(version=self.version, model=all_estimators[0][1])
-
-        timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
-
-        predictor = predict(model = all_estimators[0][1], model_choice=self.model_choice, version=self.version)
         predictor.run()
 
 if __name__ == "__main__":
