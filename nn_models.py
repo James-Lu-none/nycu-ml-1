@@ -18,7 +18,7 @@ class dnn_v1(nn.Module):
 
     def forward(self, x):
         # x: (B, D)
-        out = self.wide(x)               # (B,1)
+        out = self.deep(x)               # (B,1)
         return out.squeeze(1)            # (B,)
 
 class dnn_v2(nn.Module):
