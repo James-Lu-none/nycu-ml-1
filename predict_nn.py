@@ -8,7 +8,7 @@ import torch
 import torch.nn as nn
 
 from preprocess import preprocess
-from nn_models import dnn_v1
+from nn_models import *
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 class predict:
@@ -29,6 +29,9 @@ class predict:
         match self.model_choice:
             case "dnn_v1":
                 model = dnn_v1(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
+                return model
+            case "rnn_v1":
+                model = rnn_v1(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
                 return model
     def run(self):
         X_test_df, _ = self.preprocess.run()

@@ -21,7 +21,7 @@ import shutil
 
 from preprocess import preprocess
 from predict_nn import predict
-from nn_models import dnn_v1
+from nn_models import *
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -138,6 +138,16 @@ class train_nn:
                 self.early_stop_patience=5
                 self.n_epochs=100
                 self.model = dnn_v1(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols)).to(DEVICE)
+                self.optimizer = AdamW(self.model.parameters(), lr=1e-3, weight_decay=1e-5)
+                self.criterion = nn.MSELoss()
+                self.scaler = amp.GradScaler("cuda") if torch.cuda.is_available() else None
+            case "rnn_v1":
+                print("Using model: rnn_v1")
+                self.batch_size=1024
+                self.grad_clip=1.0
+                self.early_stop_patience=5
+                self.n_epochs=100
+                self.model = rnn_v1(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols)).to(DEVICE)
                 self.optimizer = AdamW(self.model.parameters(), lr=1e-3, weight_decay=1e-5)
                 self.criterion = nn.MSELoss()
                 self.scaler = amp.GradScaler("cuda") if torch.cuda.is_available() else None
