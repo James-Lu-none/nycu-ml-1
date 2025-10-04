@@ -52,7 +52,7 @@ python3 visualize.py
 python3 train_nn.py --model_choice dnn_v1 --reuse --version v5
 
 # predict preprocessed test data
-python3 predict_nn.py --model_dir model/dnn_v1_v5_2025-10-04T06-57-44 --version v5 --reuse
+python3 predict_nn.py --model_choice dnn_v1 --model_dir model/dnn_v1_v5_2025-10-04T06-57-44 --version v5 --reuse
 ```
 
 ## train time estimation
