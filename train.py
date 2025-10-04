@@ -14,7 +14,12 @@ from sklearn.model_selection import train_test_split, GridSearchCV, KFold
 from sklearn.metrics import make_scorer, mean_absolute_error, mean_squared_error, r2_score
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import ParameterGrid
+from sklearn.ensemble import StackingRegressor
+from sklearn.linear_model import Ridge, ElasticNet
+
 from xgboost import XGBRegressor
+from lightgbm import LGBMRegressor
 
 model_path = "./model"
 results_path = "./results"
@@ -36,15 +41,26 @@ class train:
         match self.model_choice:
             case "xgboost":
                 self.param_dist = {
-                    "n_estimators": [750],
-                    "max_depth": [20],
+                    "booster": ["gbtree"], # ["gbtree","gblinear","dart"]
+                    "reg_alpha": [0], # [0,2.5,5]
+                    "reg_lambda": [0], # [0, 1, 5, 10]
+                    "n_estimators": [1500],
+                    "max_depth": [15],
                     "learning_rate": [0.1],
+                    "min_child_weight": [5], #[1, 5, 10]
+                    "subsample": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "colsample_bytree": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "colsample_bylevel":  [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "colsample_bynode": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "max_bin": [256], # [64, 128, 256, 512, 768, 1024]
+                    "num_parallel_tree": [10],
+                    "tree_method": ["hist"],
+                    "device": ["cuda"],
+                    "verbosity": [2],
+                    "n_jobs": [-1]
                 }
                 self.X = cupy.array(self.X)
-                self.model = XGBRegressor(
-                    tree_method='hist',
-                    device='cuda'
-                )
+                self.model = XGBRegressor()
             case "randomforest":
                 self.param_dist = {
                     "n_estimators": [100],
@@ -61,6 +77,175 @@ class train:
                 self.model = LinearRegression(
                     positive=True,
                     n_jobs=-1
+                )
+            case "stacking_v1":
+                self.param_dist = {
+                    "xgb__booster": ["gbtree"], # ["gbtree","gblinear","dart"]
+                    "xgb__reg_alpha": [0], # [0,2.5,5]
+                    "xgb__reg_lambda": [0], # [0, 1, 5, 10]
+                    "xgb__n_estimators": [1500],
+                    "xgb__max_depth": [15],
+                    "xgb__learning_rate": [0.1],
+                    "xgb__min_child_weight": [5], #[1, 5, 10]
+                    "xgb__subsample": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb__colsample_bytree": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb__colsample_bylevel":  [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb__colsample_bynode": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb__max_bin": [256], # [64, 128, 256, 512, 768, 1024]
+                    "xgb__num_parallel_tree": [6, 8, 10],
+                    "xgb__tree_method": ["hist"],
+                    "xgb__device": ["cuda"],
+                    "xgb__verbosity": [2],
+
+                    "lgbm__boosting_type": ["gbdt"],  # ["gbdt", "dart", "rf"]
+                    "lgbm__n_estimators": [1500],
+                    "lgbm__learning_rate": [0.1],
+                    "lgbm__max_depth": [15],
+                    "lgbm__num_leaves": [512],
+                    "lgbm__lambda_l1": [0],
+                    "lgbm__lambda_l2": [0],
+                    "lgbm__bagging_fraction": [0.6],
+                    "lgbm__feature_fraction": [0.6],
+                    "lgbm__min_child_samples": [5],
+                    "lgbm__tree_type": ["voting"],
+                    "lgbm__max_bin": [255],
+                    "lgbm__device": ["gpu"],
+                    "lgbm__verbosity": [-1],
+
+                    "ridge__alpha": [1.0],
+
+                    "final_estimator__alpha": [0.1],
+                    "final_estimator__l1_ratio": [0.5],
+                }
+                # Stacking
+                # self.X = cupy.array(self.X)
+                self.model = StackingRegressor(
+                    estimators=[
+                        ("xgb", XGBRegressor()),
+                        ("lgbm", LGBMRegressor()),
+                        ("ridge", Ridge())
+                    ],
+                    final_estimator=ElasticNet(),
+                    cv=5,
+                )
+            case "stacking_v2":
+                self.param_dist = {
+                    # "xgb0__booster": ["gbtree"], # ["gbtree","gblinear","dart"]
+                    # "xgb0__reg_alpha": [0], # [0,2.5,5]
+                    # "xgb0__reg_lambda": [0], # [0, 1, 5, 10]
+                    # "xgb0__n_estimators": [1500],
+                    # "xgb0__max_depth": [12],
+                    # "xgb0__learning_rate": [0.1],
+                    # "xgb0__min_child_weight": [5], #[1, 5, 10]
+                    # "xgb0__subsample": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    # "xgb0__colsample_bytree": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    # "xgb0__colsample_bylevel":  [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    # "xgb0__colsample_bynode": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    # "xgb0__max_bin": [256], # [64, 128, 256, 512, 768, 1024]
+                    # "xgb0__num_parallel_tree": [1],
+                    # "xgb0__tree_method": ["hist"],
+                    # "xgb0__device": ["cuda"],
+
+                    "xgb1__booster": ["gbtree"], # ["gbtree","gblinear","dart"]
+                    "xgb1__reg_alpha": [0], # [0,2.5,5]
+                    "xgb1__reg_lambda": [0], # [0, 1, 5, 10]
+                    "xgb1__n_estimators": [500],
+                    "xgb1__max_depth": [6],
+                    "xgb1__learning_rate": [0.1],
+                    "xgb1__min_child_weight": [5], #[1, 5, 10]
+                    "xgb1__subsample": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb1__colsample_bytree": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb1__colsample_bylevel":  [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb1__colsample_bynode": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb1__max_bin": [256], # [64, 128, 256, 512, 768, 1024]
+                    "xgb1__num_parallel_tree": [2],
+                    "xgb1__tree_method": ["hist"],
+                    "xgb1__device": ["cuda"],
+
+                    "xgb2__booster": ["gbtree"], # ["gbtree","gblinear","dart"]
+                    "xgb2__reg_alpha": [0], # [0,2.5,5]
+                    "xgb2__reg_lambda": [0], # [0, 1, 5, 10]
+                    "xgb2__n_estimators": [300],
+                    "xgb2__max_depth": [9],
+                    "xgb2__learning_rate": [0.1],
+                    "xgb2__min_child_weight": [5], #[1, 5, 10]
+                    "xgb2__subsample": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb2__colsample_bytree": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb2__colsample_bylevel":  [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb2__colsample_bynode": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb2__max_bin": [256], # [64, 128, 256, 512, 768, 1024]
+                    "xgb2__num_parallel_tree": [2],
+                    "xgb2__tree_method": ["hist"],
+                    "xgb2__device": ["cuda"],
+                    
+                    "lgbm__n_estimators": [800],
+                    "lgbm__max_depth": [8],
+                    "lgbm__num_leaves": [128],
+                    "lgbm__learning_rate": [0.1],
+                    "lgbm__subsample": [0.7],
+                    "lgbm__colsample_bytree": [0.7],
+                    "lgbm__device": ["gpu"],
+
+                    # --- Ridge ---
+                    "ridge__alpha": [10.0],
+
+                    "final_estimator__alpha": [0.1],
+                    "final_estimator__l1_ratio": [0.5],
+                }
+                # self.X = cupy.array(self.X)
+                self.model = StackingRegressor(
+                    estimators=[
+                        # ("xgb0", XGBRegressor()),
+                        ("xgb1", XGBRegressor()),
+                        ("xgb2", XGBRegressor()),
+                        ("lgbm", LGBMRegressor()),
+                        ("ridge", Ridge())
+                    ],
+                    final_estimator=ElasticNet(),
+                    n_jobs=1,
+                    verbose=2,
+                    cv=5,
+                )
+
+            case "stacking_v3":
+                self.param_dist = {
+                    "xgb0__booster": ["gbtree"], # ["gbtree","gblinear","dart"]
+                    "xgb0__reg_alpha": [0], # [0,2.5,5]
+                    "xgb0__reg_lambda": [0], # [0, 1, 5, 10]
+                    "xgb0__n_estimators": [1500],
+                    "xgb0__max_depth": [15],
+                    "xgb0__learning_rate": [0.1],
+                    "xgb0__min_child_weight": [5], #[1, 5, 10]
+                    "xgb0__subsample": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb0__colsample_bytree": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb0__colsample_bylevel":  [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb0__colsample_bynode": [0.6], # [0.4, 0.6, 0.8, 1.0]
+                    "xgb0__max_bin": [256], # [64, 128, 256, 512, 768, 1024]
+                    "xgb0__num_parallel_tree": [10],
+                    "xgb0__tree_method": ["hist"],
+                    "xgb0__device": ["cuda"],
+                    "xgb0__verbosity": [2],
+                    
+                    "ridge0__alpha": [10.0],
+                    "ridge1__alpha": [10.0],
+
+                    "final_estimator__alpha": [0.1],
+                    "final_estimator__l1_ratio": [0.5],
+                }
+                # self.X = cupy.array(self.X)
+                self.model = StackingRegressor(
+                    estimators=[
+                        ("xgb0", XGBRegressor()),
+                        # ("xgb1", XGBRegressor()),
+                        # ("xgb2", XGBRegressor()),
+                        # ("lgbm", LGBMRegressor()),
+                        ("ridge0", Ridge()),
+                        ("ridge1", Ridge())
+                    ],
+                    final_estimator=ElasticNet(),
+                    n_jobs=1,
+                    verbose=2,
+                    cv=5,
                 )
 
     def save_model(self, model):
