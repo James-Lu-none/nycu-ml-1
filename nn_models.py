@@ -1,6 +1,6 @@
 import torch.nn as nn
 
-class dnn_v0(nn.Module):
+class dnn_v1(nn.Module):
     def __init__(self, num_numeric, num_binary, hidden_sizes=(256,128), dropout=0.2):
         super().__init__()
         D = num_numeric + num_binary
@@ -21,7 +21,7 @@ class dnn_v0(nn.Module):
         out = self.wide(x)               # (B,1)
         return out.squeeze(1)            # (B,)
 
-class dnn_v1(nn.Module):
+class dnn_v2(nn.Module):
     def __init__(self, num_numeric, num_binary, hidden_sizes=(256,128), dropout=0.2):
         super().__init__()
         D = num_numeric + num_binary
