@@ -20,6 +20,7 @@ from torch import amp
 import shutil
 
 from preprocess import preprocess
+from predict_nn import predict
 from nn_models import dnn_v1
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -54,7 +55,7 @@ class train_nn:
         self.preprocess = preprocess(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version, keep_feature_names=True)
         self.criterion = nn.MSELoss()
         self.scaler = amp.GradScaler("cuda") if torch.cuda.is_available() else None
-        
+
         self.batch_size=None
         self.grad_clip=None
         self.early_stop_patience=None
@@ -236,6 +237,10 @@ class train_nn:
         joblib.dump(scaler_y, os.path.join(out_dir, "scaler_y.pkl"))
 
         print("Saved scalers and column info for inference.")
+        
+        predictor = predict(model_dir=out_dir, version=self.version, reuse=self.reuse, model_choice=self.model_choice)
+        predictor.run()
+
         return fold_metrics
 
 
@@ -243,7 +248,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--nrows", type=int, default=-1, help="number of rows to read from training data")
     parser.add_argument("--reuse", action="store_true", help="reuse previous preprocessed data")
-    parser.add_argument("--model_choice", type=str, required=True, help="model choice: xgboost, randomforest, regression")
+    parser.add_argument("--model_choice", type=str, required=True, help="model choice: dnn_v1")
     parser.add_argument("--version", type=str, required=True, help="data version to use")
     parser.add_argument("--scale_y", action="store_true", help="scale y variable")
     args = parser.parse_args()
