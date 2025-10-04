@@ -46,7 +46,89 @@ class dnn_v2(nn.Module):
         return out.squeeze(1)            # (B,)
 
 class rnn_v1(nn.Module):
-    def __init__(self, num_numeric, num_binary, hidden_size=64, num_layers=2, dropout=0.2):
+    def __init__(self, num_numeric, num_binary, hidden_size=128, num_layers=2, dropout=0.2):
+        super().__init__()
+        D = num_numeric + num_binary
+
+        self.rnn = nn.RNN(
+            input_size=D,
+            hidden_size=hidden_size,
+            num_layers=num_layers,
+            nonlinearity="relu",
+            batch_first=True,
+            dropout=dropout if num_layers > 1 else 0.0
+        )
+
+        self.bn = nn.BatchNorm1d(hidden_size)
+        self.relu = nn.ReLU()
+        self.drop = nn.Dropout(dropout)
+        self.fc = nn.Linear(hidden_size, 1)
+
+    def forward(self, x):
+        # x: (B, D)
+        x_seq = x.unsqueeze(1)             # (B, 1, D) — fake sequence
+        rnn_out, _ = self.rnn(x_seq)       # (B, 1, H)
+        last_out = rnn_out[:, -1, :]       # (B, H)
+
+        out = self.bn(last_out)
+        out = self.relu(out)
+        out = self.drop(out)
+        out = self.fc(out)
+        return out.squeeze(1)
+
+class rnn_v2(nn.Module):
+    def __init__(self, num_numeric, num_binary, hidden_size=128, num_layers=2, dropout=0.2):
+        super().__init__()
+        D = num_numeric + num_binary
+        self.wide = nn.Linear(D, 1)
+        self.rnn = nn.RNN(
+            input_size=D,
+            hidden_size=hidden_size,
+            num_layers=num_layers,
+            nonlinearity="relu",
+            batch_first=True,
+            dropout=dropout if num_layers > 1 else 0.0
+        )
+
+        self.bn = nn.BatchNorm1d(hidden_size)
+        self.relu = nn.ReLU()
+        self.drop = nn.Dropout(dropout)
+        self.fc = nn.Linear(hidden_size, 1)
+
+    def forward(self, x):
+        # x: (B, D)
+        wide_out = self.wide(x)          # (B,1)
+        x_seq = x.unsqueeze(1)             # (B, 1, D) — fake sequence
+        rnn_out, _ = self.rnn(x_seq)       # (B, 1, H)
+        last_out = rnn_out[:, -1, :]       # (B, H)
+
+        out = self.bn(last_out)
+        out = self.relu(out)
+        out = self.drop(out)
+        out = self.fc(out)
+        out = wide_out + out        # (B,1)
+        return out.squeeze(1)
+    
+class lstm_v1(nn.Module):
+    def __init__(self, num_numeric, num_binary, hidden_size=128, num_layers=2, dropout=0.2):
+        super().__init__()
+        D = num_numeric + num_binary
+
+        self.rnn = nn.LSTM(input_size=D, hidden_size=hidden_size, num_layers=num_layers, batch_first=True, dropout=dropout)
+        self.fc = nn.Linear(hidden_size, 1)
+
+    def forward(self, x):
+        # x: (B, D)
+
+        x_seq = x.unsqueeze(1)           # (B,1,D)
+        rnn_out, _ = self.rnn(x_seq)     # (B,1,H)
+        rnn_out = rnn_out[:, -1, :]      # (B,H)
+        deep_out = self.fc(rnn_out)      # (B,1)
+
+        return deep_out.squeeze(1)            # (B,)
+
+class lstm_v2(nn.Module):
+    def __init__(self, num_numeric, num_binary, hidden_size=128, num_layers=2, dropout=0.2):
         super().__init__()
         D = num_numeric + num_binary
         self.wide = nn.Linear(D, 1)

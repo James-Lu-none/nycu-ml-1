@@ -39,6 +39,12 @@ class predict:
             case "rnn_v2":
                 model = rnn_v2(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
                 return model
+            case "lstm_v1":
+                model = lstm_v1(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
+                return model
+            case "lstm_v2":
+                model = lstm_v2(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
+                return model
     def run(self):
         X_test_df, _ = self.preprocess.run()
 
