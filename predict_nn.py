@@ -12,15 +12,16 @@ from nn_models import dnn_v1
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 class predict:
-    def __init__(self, model_dir=None, version=None):
+    def __init__(self, model_dir=None, version=None, reuse=False):
         self.version = version
         self.model_dir = model_dir
+        self.reuse = reuse
 
         self.output_path = "output"
         self.data_path = "data"
         self.testdata_path = os.path.join(self.data_path, "test-reindex-test-v2.1.xlsx")
 
-        self.preprocess = preprocess(test=True, nrows=None, reuse=False, version=self.version, keep_feature_names=False)
+        self.preprocess = preprocess(test=True, nrows=None, reuse=self.reuse, version=self.version, keep_feature_names=False)
         
         os.makedirs(self.output_path, exist_ok=True)
 
@@ -71,10 +72,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model_dir", type=str, required=True, help="model directory")
     parser.add_argument("--version", type=str, required=True, help="data version to use")
+    parser.add_argument("--reuse", action="store_true", help="reuse previous preprocessed data")
     args = parser.parse_args()
 
     model_dir = args.model_dir
     version = args.version
+    reuse = args.reuse
 
-    predictor = predict(model_dir=model_dir, version=version)
+    predictor = predict(model_dir=model_dir, version=version, reuse=reuse)
     predictor.run()

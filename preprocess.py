@@ -118,6 +118,7 @@ class preprocess:
         self.data = None
         self.pre_X = None
         self.pre_Y = None
+        self.pre_X_test = None
         self.testdata_len = None
         self.traindata_len = None
         self.validdata_len = None
@@ -161,8 +162,12 @@ class preprocess:
 
     def get_pre_data_path(self):
         if self.test:
-            dummy_path = os.path.join(data_path, 'pre-test', self.version)
-            return dummy_path, dummy_path
+            pre_test_dir = os.path.join(data_path, 'pre-test', self.version)
+            os.makedirs(pre_test_dir, exist_ok=True)
+            pre_X_test = os.path.join(pre_test_dir, f"{self.nrows}")
+            self.pre_X_test = pre_X_test
+            print(f"pre_X_test: {pre_X_test}")
+            return pre_X_test, pre_X_test
         traindata_path_pre_X = os.path.join(data_path, 'pre-X', self.version)
         traindata_path_pre_Y = os.path.join(data_path, 'pre-Y', self.version)
         os.makedirs(traindata_path_pre_X, exist_ok=True)
@@ -278,6 +283,9 @@ class preprocess:
                 feature_names = preprocessor.get_feature_names_out()
                 X = pd.DataFrame(X.toarray(), columns=feature_names)
                 Y = None
+
+                print("saving preprocessed test data...")
+                X.to_csv(self.pre_X, index=False)
             else:
                 X = df.drop(columns=["總價元"])
                 Y = df["總價元"].astype(float).to_numpy()
