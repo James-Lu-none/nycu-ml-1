@@ -107,6 +107,21 @@ Train R²: 0.9850859524376807
 Test R²: 0.8356950745726461
 ```
 
+## stacking
+
+```
+Model 0 with params {'booster': 'gbtree', 'colsample_bylevel': 0.6, 'colsample_bynode': 0.6, 'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_bin': 256, 'max_depth': 15, 'min_child_weight': 5, 'n_estimators': 1500, 'num_parallel_tree': 11, 'reg_alpha': 0, 'reg_lambda': 0, 'subsample': 0.6}
+Test MAE for model 0: 3037536.921810373
+================================
+Model 1 with params {'booster': 'gbtree', 'colsample_bylevel': 0.6, 'colsample_bynode': 0.6, 'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_bin': 256, 'max_depth': 15, 'min_child_weight': 5, 'n_estimators': 1500, 'num_parallel_tree': 12, 'reg_alpha': 0, 'reg_lambda': 0, 'subsample': 0.6}
+Test MAE for model 1: 3057675.9962123325
+================================
+Model 2 with params {'booster': 'gbtree', 'colsample_bylevel': 0.6, 'colsample_bynode': 0.6, 'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_bin': 256, 'max_depth': 15, 'min_child_weight': 5, 'n_estimators': 1500, 'num_parallel_tree': 13, 'reg_alpha': 0, 'reg_lambda': 0, 'subsample': 0.6}
+Test MAE for model 2: 3036911.60852365
+********************************
+Best model is model 2 with params {'booster': 'gbtree', 'colsample_bylevel': 0.6, 'colsample_bynode': 0.6, 'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_bin': 256, 'max_depth': 15, 'min_child_weight': 5, 'n_estimators': 1500, 'num_parallel_tree': 13, 'reg_alpha': 0, 'reg_lambda': 0, 'subsample': 0.6} and MAE 3036911.60852365
+```
+
 ## xgboost
 
 ### v3
