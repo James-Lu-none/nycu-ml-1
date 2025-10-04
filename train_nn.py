@@ -137,9 +137,7 @@ class train_nn:
                 self.grad_clip=1.0
                 self.early_stop_patience=5
                 self.n_epochs=100
-                hidden_sizes=(256,128)
-                dropout=0.2
-                self.model = dnn_v1(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols), hidden_sizes=hidden_sizes, dropout=dropout).to(DEVICE)
+                self.model = dnn_v1(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols)).to(DEVICE)
                 self.optimizer = AdamW(self.model.parameters(), lr=1e-3, weight_decay=1e-5)
                 self.criterion = nn.MSELoss()
                 self.scaler = amp.GradScaler("cuda") if torch.cuda.is_available() else None
