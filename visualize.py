@@ -49,6 +49,8 @@ class visualization:
             for f in os.listdir(self.pred_output_path)
             if f.endswith(".csv") and f.startswith(f"pred_{self.version}")
         ]
+        # sort files by name
+        files = sorted(files)
         n_files = len(files)
         if n_files == 0:
             print(f"No prediction files found for version {self.version}")
