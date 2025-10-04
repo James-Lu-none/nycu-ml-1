@@ -275,7 +275,8 @@ class preprocess:
                 X = df
                 X = preprocessor.fit_transform(X)
                 X = X[:self.testdata_len]
-                X = pd.DataFrame(X.toarray())
+                feature_names = preprocessor.get_feature_names_out()
+                X = pd.DataFrame(X.toarray(), columns=feature_names)
                 Y = None
             else:
                 X = df.drop(columns=["總價元"])
@@ -287,8 +288,10 @@ class preprocess:
                 Y = Y[mask]
 
                 if self.nrows is not None:
-                    X = X.sample(n=self.nrows, random_state=42)
-                    Y = Y.sample(n=self.nrows, random_state=42)
+                    # Sample indices before transformation to avoid csr_matrix issues
+                    sample_indices = np.random.RandomState(42).choice(X.shape[0], size=self.nrows, replace=False)
+                    X = X[sample_indices]
+                    Y = Y[sample_indices]
 
                 # when saving preprocessed data, feature names are always kept
                 print("saving preprocessed data...")
