@@ -39,7 +39,7 @@ class train:
         self.version = version
         self.scaler = None
         self.preprocess = preprocess(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version, keep_feature_names=False)
-        
+
     def get_model(self):
         match self.model_choice:
             case "xgboost":
@@ -274,44 +274,21 @@ class train:
     
         self.get_model()
 
-        cv_strategy = KFold(n_splits=5, shuffle=True, random_state=42)
+        param_combinations = list(ParameterGrid(self.param_dist))
 
-        scoring = {
-            'MAE': make_scorer(mean_absolute_error, greater_is_better=False),
-            'MSE': make_scorer(mean_squared_error, greater_is_better=False),
-            'R2': 'r2'
-        }
-        grid_search = GridSearchCV(
-            estimator=self.model,
-            param_grid=self.param_dist,
-            scoring=scoring,
-            refit='MAE',
-            cv=cv_strategy,
-            verbose=2,
-        )
+        all_estimators = []
+        for params in param_combinations:
+            print("Training with params:", params)
+            est = np.copy.deepcopy(self.model)   # fresh clone
+            est.set_params(**params)
+            est.fit(self.X, self.Y)
+            all_estimators.append((params, est))
+        
+        predictor = predict(version=self.version, model=all_estimators[0][1])
 
-        grid_search.fit(self.X, self.Y)
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
 
-        print("Training done at:", timestamp)
-        print("Model type:", type(grid_search.best_estimator_))
-        print("Model parameters:", grid_search.best_estimator_.get_params())
-        print("Best parameters:", grid_search.best_params_)
-        print("Best CV MAE score:", grid_search.best_score_)
-        print("Best R2 score:", grid_search.cv_results_['mean_test_R2'][grid_search.best_index_])
-        self.save_model(grid_search.best_estimator_)
-
-        results_df = pd.DataFrame(grid_search.cv_results_)
-        sorted_results = results_df.sort_values('mean_test_MAE', ascending=True)
-        sorted_results.to_csv(os.path.join(results_path, f'grid_{self.model_choice}_{self.version}_{timestamp}.csv'), index=False)
-
-        # Y_pred = grid_search.best_estimator_.predict(X_test)
-        # mae = mean_absolute_error(Y_test, Y_pred)
-        # r2 = r2_score(Y_test, Y_pred)
-        # print(f"Test MAE: {mae}")
-        # print(f"Test R2: {r2}")
-        
-        predictor = predict(model = grid_search.best_estimator_, model_choice=self.model_choice, version=self.version)
+        predictor = predict(model = all_estimators[0][1], model_choice=self.model_choice, version=self.version)
         predictor.run()
 
 if __name__ == "__main__":
@@ -320,13 +297,15 @@ if __name__ == "__main__":
     parser.add_argument("--reuse", action="store_true", help="reuse previous preprocessed data")
     parser.add_argument("--model_choice", type=str, required=True, help="model choice: xgboost, randomforest, regression")
     parser.add_argument("--version", type=str, required=True, help="data version to use")
+    parser.add_argument("--scale_y", action="store_true", help="scale y variable")
     args = parser.parse_args()
 
     nrows = args.nrows
     reuse = args.reuse
     model_choice = args.model_choice
     version = args.version
+    scale_y = args.scale_y
     if nrows == -1:
         nrows = None
-    trainer = train(model_choice=model_choice, nrows=nrows, reuse=reuse, version=version)
+    trainer = train(model_choice=model_choice, nrows=nrows, reuse=reuse, version=version, scale_y=scale_y)
     trainer.run()
