@@ -5,6 +5,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import cupy
+from sklearn.preprocessing import StandardScaler
 from sklearn.utils import shuffle
 
 from preprocess import preprocess
@@ -28,15 +29,17 @@ os.makedirs(model_path, exist_ok=True)
 os.makedirs(results_path, exist_ok=True)
 
 class train:
-    def __init__(self, model_choice=None, nrows=None, reuse=False, version=None):
+    def __init__(self, model_choice=None, nrows=None, reuse=False, version=None, scale_y=False):
         self.model = None
         self.model_choice = model_choice
         self.param_dist = None
         self.nrows = nrows
         self.reuse = reuse
+        self.scale_y = scale_y
         self.version = version
+        self.scaler = None
         self.preprocess = preprocess(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version, keep_feature_names=False)
-
+        
     def get_model(self):
         match self.model_choice:
             case "xgboost":
@@ -257,6 +260,14 @@ class train:
         self.X, self.Y = self.preprocess.run()
         print("X shape:", self.X.shape)
         print("Y shape:", self.Y.shape)
+
+        if self.scale_y:
+            self.scaler = StandardScaler()
+            y_array = self.Y.values
+            if hasattr(y_array, "get"):  
+                y_array = y_array.get()
+            self.Y = self.scaler.fit_transform(y_array.reshape(-1, 1)).ravel()
+            print("Scaled Y shape:", self.Y.shape)
 
         # X_train, X_test, Y_train, Y_test = train_test_split(self.X, self.Y, test_size=0.2, random_state=42)
         self.X, self.Y = shuffle(self.X, self.Y, random_state=42)
