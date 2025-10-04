@@ -161,6 +161,16 @@ class train_nn:
                 self.optimizer = AdamW(self.model.parameters(), lr=1e-3, weight_decay=1e-5)
                 self.criterion = nn.MSELoss()
                 self.scaler = amp.GradScaler("cuda") if torch.cuda.is_available() else None
+            case "rnn_v2":
+                print("Using model: rnn_v2")
+                self.batch_size=1024
+                self.grad_clip=1.0
+                self.early_stop_patience=5
+                self.n_epochs=100
+                self.model = rnn_v2(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols)).to(DEVICE)
+                self.optimizer = AdamW(self.model.parameters(), lr=1e-3, weight_decay=1e-5)
+                self.criterion = nn.MSELoss()
+                self.scaler = amp.GradScaler("cuda") if torch.cuda.is_available() else None
 
     
     def run(self):        

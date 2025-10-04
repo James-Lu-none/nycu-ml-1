@@ -31,10 +31,13 @@ class predict:
                 model = dnn_v1(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
                 return model
             case "dnn_v2":
-                model = dnn_v1(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
+                model = dnn_v2(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
                 return model
             case "rnn_v1":
                 model = rnn_v1(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
+                return model
+            case "rnn_v2":
+                model = rnn_v2(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
                 return model
     def run(self):
         X_test_df, _ = self.preprocess.run()
