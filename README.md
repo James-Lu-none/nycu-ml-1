@@ -55,7 +55,73 @@ python3 train_nn.py --model_choice dnn_v1 --reuse --version v5
 python3 predict_nn.py --model_choice dnn_v1 --model_dir model/dnn_v1_v5_2025-10-04T06-57-44 --version v5 --reuse
 ```
 
-## train time estimation
+## neural network approaches
+
+dnn_v1
+
+```
+Fold MAEs: [1240608.25, 1256682.125, 1265403.25, 1193372.75, 1171852.875]
+Mean MAE: 1225583.85
+Saved final model from fold 5 to ./model/dnn_v1_v5_2025-10-04T08-18-08/model_final.pt
+
+submit: 2487177.3710
+```
+
+dnn_v2
+
+```
+Fold MAEs: [1165582.875, 1249735.875, 1157765.25, 1115201.75, 1208938.625]
+Mean MAE: 1179444.875
+Saved final model from fold 4 to ./model/dnn_v2_v5_2025-10-04T08-21-05/model_final.pt
+
+submit: 2864706.8431
+```
+
+rnn_v1
+
+```
+Fold MAEs: [1018908.1875, 990812.5, 951981.625, 947384.5, 961302.0]
+Mean MAE: 974077.7625
+Saved final model from fold 4 to ./model/rnn_v1_v5_2025-10-04T08-35-41/model_final.pt
+
+submit: 2972808.7373
+```
+
+
+## RandomForestRegressor
+
+```
+[Parallel(n_jobs=-1)]: Done 200 out of 200 | elapsed: 100.1min finished
+[Parallel(n_jobs=20)]: Using backend ThreadingBackend with 20 concurrent workers.
+[Parallel(n_jobs=20)]: Done   1 tasks      | elapsed:    0.5s
+[Parallel(n_jobs=20)]: Done 122 tasks      | elapsed:    3.4s
+[Parallel(n_jobs=20)]: Done 200 out of 200 | elapsed:    5.4s finished
+Train R²: 0.9850859524376807
+[Parallel(n_jobs=20)]: Using backend ThreadingBackend with 20 concurrent workers.
+[Parallel(n_jobs=20)]: Done   1 tasks      | elapsed:    0.1s
+[Parallel(n_jobs=20)]: Done 122 tasks      | elapsed:    0.9s
+[Parallel(n_jobs=20)]: Done 200 out of 200 | elapsed:    1.3s finished
+Test R²: 0.8356950745726461
+```
+
+## stacking
+
+```
+Model 0 with params {'booster': 'gbtree', 'colsample_bylevel': 0.6, 'colsample_bynode': 0.6, 'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_bin': 256, 'max_depth': 15, 'min_child_weight': 5, 'n_estimators': 1500, 'num_parallel_tree': 11, 'reg_alpha': 0, 'reg_lambda': 0, 'subsample': 0.6}
+Test MAE for model 0: 3037536.921810373
+================================
+Model 1 with params {'booster': 'gbtree', 'colsample_bylevel': 0.6, 'colsample_bynode': 0.6, 'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_bin': 256, 'max_depth': 15, 'min_child_weight': 5, 'n_estimators': 1500, 'num_parallel_tree': 12, 'reg_alpha': 0, 'reg_lambda': 0, 'subsample': 0.6}
+Test MAE for model 1: 3057675.9962123325
+================================
+Model 2 with params {'booster': 'gbtree', 'colsample_bylevel': 0.6, 'colsample_bynode': 0.6, 'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_bin': 256, 'max_depth': 15, 'min_child_weight': 5, 'n_estimators': 1500, 'num_parallel_tree': 13, 'reg_alpha': 0, 'reg_lambda': 0, 'subsample': 0.6}
+Test MAE for model 2: 3036911.60852365
+********************************
+Best model is model 2 with params {'booster': 'gbtree', 'colsample_bylevel': 0.6, 'colsample_bynode': 0.6, 'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_bin': 256, 'max_depth': 15, 'min_child_weight': 5, 'n_estimators': 1500, 'num_parallel_tree': 13, 'reg_alpha': 0, 'reg_lambda': 0, 'subsample': 0.6} and MAE 3036911.60852365
+```
+
+## xgboost
+
+### train time estimation
 
 ```log
 <!-- xgboost v3 -->
@@ -104,39 +170,6 @@ Y shape: (467717, 1)
 [CV] END learning_rate=0.01, max_depth=40, n_estimators=1000; total time=20.5min
 [CV] END learning_rate=0.01, max_depth=40, n_estimators=1000; total time=20.5min
 ```
-
-## RandomForestRegressor
-
-```
-[Parallel(n_jobs=-1)]: Done 200 out of 200 | elapsed: 100.1min finished
-[Parallel(n_jobs=20)]: Using backend ThreadingBackend with 20 concurrent workers.
-[Parallel(n_jobs=20)]: Done   1 tasks      | elapsed:    0.5s
-[Parallel(n_jobs=20)]: Done 122 tasks      | elapsed:    3.4s
-[Parallel(n_jobs=20)]: Done 200 out of 200 | elapsed:    5.4s finished
-Train R²: 0.9850859524376807
-[Parallel(n_jobs=20)]: Using backend ThreadingBackend with 20 concurrent workers.
-[Parallel(n_jobs=20)]: Done   1 tasks      | elapsed:    0.1s
-[Parallel(n_jobs=20)]: Done 122 tasks      | elapsed:    0.9s
-[Parallel(n_jobs=20)]: Done 200 out of 200 | elapsed:    1.3s finished
-Test R²: 0.8356950745726461
-```
-
-## stacking
-
-```
-Model 0 with params {'booster': 'gbtree', 'colsample_bylevel': 0.6, 'colsample_bynode': 0.6, 'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_bin': 256, 'max_depth': 15, 'min_child_weight': 5, 'n_estimators': 1500, 'num_parallel_tree': 11, 'reg_alpha': 0, 'reg_lambda': 0, 'subsample': 0.6}
-Test MAE for model 0: 3037536.921810373
-================================
-Model 1 with params {'booster': 'gbtree', 'colsample_bylevel': 0.6, 'colsample_bynode': 0.6, 'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_bin': 256, 'max_depth': 15, 'min_child_weight': 5, 'n_estimators': 1500, 'num_parallel_tree': 12, 'reg_alpha': 0, 'reg_lambda': 0, 'subsample': 0.6}
-Test MAE for model 1: 3057675.9962123325
-================================
-Model 2 with params {'booster': 'gbtree', 'colsample_bylevel': 0.6, 'colsample_bynode': 0.6, 'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_bin': 256, 'max_depth': 15, 'min_child_weight': 5, 'n_estimators': 1500, 'num_parallel_tree': 13, 'reg_alpha': 0, 'reg_lambda': 0, 'subsample': 0.6}
-Test MAE for model 2: 3036911.60852365
-********************************
-Best model is model 2 with params {'booster': 'gbtree', 'colsample_bylevel': 0.6, 'colsample_bynode': 0.6, 'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_bin': 256, 'max_depth': 15, 'min_child_weight': 5, 'n_estimators': 1500, 'num_parallel_tree': 13, 'reg_alpha': 0, 'reg_lambda': 0, 'subsample': 0.6} and MAE 3036911.60852365
-```
-
-## xgboost
 
 ### v3
 
