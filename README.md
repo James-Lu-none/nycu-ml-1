@@ -77,14 +77,14 @@ Saved final model from fold 4 to ./model/dnn_v2_v5_2025-10-04T08-21-05/model_fin
 submit: 2864706.8431
 ```
 
-rnn_v1
+lstm_v2
 
 ```
-Fold MAEs: [1018908.1875, 990812.5, 951981.625, 947384.5, 961302.0]
-Mean MAE: 974077.7625
-Saved final model from fold 4 to ./model/rnn_v1_v5_2025-10-04T08-35-41/model_final.pt
+Fold MAEs: [956984.9375, 971275.875, 978637.9375, 957400.0, 1050912.0]
+Mean MAE: 983042.15
+Saved final model from fold 1 to ./model/lstm_v2_v5_2025-10-04T10-16-40/model_final.pt
 
-submit: 2972808.7373
+submit: 2954257.8955
 ```
 
 
