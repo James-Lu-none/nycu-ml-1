@@ -51,8 +51,8 @@ python3 visualize.py
 # use data preprocessor v5 to process all data to train model dnn_v1
 python3 train_nn.py --model_choice dnn_v1 --reuse --version v5
 
-# predict test data only
-python3 predict_nn.py
+# predict preprocessed test data
+python3 predict_nn.py --model_dir model/dnn_v1_v5_2025-10-04T06-57-44 --version v5 --reuse
 ```
 
 ## train time estimation
