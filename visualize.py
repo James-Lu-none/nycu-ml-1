@@ -61,7 +61,7 @@ class visualization:
         for ax, file in zip(axes, files):
             df = pd.read_csv(file)
             df['總價元'] = df['總價元'] - self.best_output_pd['總價元']
-            df = df[df['總價元'].abs() < 100000000]
+            # df = df[df['總價元'].abs() < 100000000]
             ax.plot(df['編號'], df['總價元'], alpha=0.5, label=os.path.basename(file))
             ax.set_title(f'房價預測 - {os.path.basename(file)}')
             ax.set_xlabel('編號')
