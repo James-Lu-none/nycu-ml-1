@@ -1,5 +1,26 @@
 import torch.nn as nn
 
+class dnn_v0(nn.Module):
+    def __init__(self, num_numeric, num_binary, hidden_sizes=(256,128), dropout=0.2):
+        super().__init__()
+        D = num_numeric + num_binary
+
+        layers = []
+        in_dim = D
+        for h in hidden_sizes:
+            layers.append(nn.Linear(in_dim, h))
+            layers.append(nn.BatchNorm1d(h))
+            layers.append(nn.ReLU(inplace=True))
+            layers.append(nn.Dropout(dropout))
+            in_dim = h
+        layers.append(nn.Linear(in_dim, 1))
+        self.deep = nn.Sequential(*layers)
+
+    def forward(self, x):
+        # x: (B, D)
+        out = self.wide(x)               # (B,1)
+        return out.squeeze(1)            # (B,)
+
 class dnn_v1(nn.Module):
     def __init__(self, num_numeric, num_binary, hidden_sizes=(256,128), dropout=0.2):
         super().__init__()
