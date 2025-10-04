@@ -12,9 +12,10 @@ from nn_models import dnn_v1
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 class predict:
-    def __init__(self, model_dir=None, version=None, reuse=False):
+    def __init__(self, model_dir=None, model_choice=None,version=None, reuse=False):
         self.version = version
         self.model_dir = model_dir
+        self.model_choice = model_choice
         self.reuse = reuse
 
         self.output_path = "output"
@@ -24,19 +25,23 @@ class predict:
         self.preprocess = preprocess(test=True, nrows=None, reuse=self.reuse, version=self.version, keep_feature_names=True)
         
         os.makedirs(self.output_path, exist_ok=True)
-
+    def get_model(self):
+        match self.model_choice:
+            case "dnn_v1":
+                model = dnn_v1(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
+                return model
     def run(self):
         X_test_df, _ = self.preprocess.run()
 
         # load scalers & columns
         scaler_X = joblib.load(os.path.join(self.model_dir,"scaler_X.pkl"))
-        numeric_cols = joblib.load(os.path.join(self.model_dir,"numeric_cols.pkl"))
-        binary_cols = joblib.load(os.path.join(self.model_dir,"binary_cols.pkl"))
+        self.numeric_cols = joblib.load(os.path.join(self.model_dir,"numeric_cols.pkl"))
+        self.binary_cols = joblib.load(os.path.join(self.model_dir,"binary_cols.pkl"))
         scaler_y = joblib.load(os.path.join(self.model_dir,"scaler_y.pkl"))
 
         # scale numeric, concatenate binary
-        X_num = scaler_X.transform(X_test_df[numeric_cols].values)
-        X_bin = X_test_df[binary_cols].astype(np.float32).values
+        X_num = scaler_X.transform(X_test_df[self.numeric_cols].values)
+        X_bin = X_test_df[self.binary_cols].astype(np.float32).values
         X_all = np.hstack([X_num, X_bin]).astype(np.float32)
 
         y_inv = lambda y: scaler_y.inverse_transform(y.reshape(-1,1)).ravel()
@@ -44,7 +49,7 @@ class predict:
         ckpt = None
         with torch.serialization.safe_globals([StandardScaler]):
             ckpt = torch.load(os.path.join(self.model_dir,"model_final.pt"), map_location=DEVICE, weights_only=False) #
-        model = dnn_v1(num_numeric=len(numeric_cols), num_binary=len(binary_cols))
+        model = self.get_model()
         model.load_state_dict(ckpt["model_state"])
         model.to(DEVICE)
         model.eval()
@@ -65,19 +70,21 @@ class predict:
         })
         os.makedirs("output", exist_ok=True)
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
-        df_out.to_csv(f"output/pred_v5_nn_{timestamp}.csv", index=False)
-        print(f"Saved predictions to output/pred_v5_nn_{timestamp}.csv")
+        df_out.to_csv(f"output/pred_v5_{self.model_choice}_{timestamp}.csv", index=False)
+        print(f"Saved predictions to output/pred_v5_{self.model_choice}_{timestamp}.csv")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model_dir", type=str, required=True, help="model directory")
     parser.add_argument("--version", type=str, required=True, help="data version to use")
     parser.add_argument("--reuse", action="store_true", help="reuse previous preprocessed data")
-    args = parser.parse_args()
+    parser.add_argument("--model_choice", type=str, required=True, help="model choice: xgboost, randomforest, regression")
 
+    args = parser.parse_args()
+    model_choice = args.model_choice
     model_dir = args.model_dir
     version = args.version
     reuse = args.reuse
 
-    predictor = predict(model_dir=model_dir, version=version, reuse=reuse)
+    predictor = predict(model_dir=model_dir, version=version, reuse=reuse, model_choice=model_choice)
     predictor.run()
