@@ -21,7 +21,7 @@ class predict:
         self.data_path = "data"
         self.testdata_path = os.path.join(self.data_path, "test-reindex-test-v2.1.xlsx")
 
-        self.preprocess = preprocess(test=True, nrows=None, reuse=self.reuse, version=self.version, keep_feature_names=False)
+        self.preprocess = preprocess(test=True, nrows=None, reuse=self.reuse, version=self.version, keep_feature_names=True)
         
         os.makedirs(self.output_path, exist_ok=True)
 
