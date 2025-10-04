@@ -22,6 +22,8 @@ data/
 
 ## available commands
 
+### regression approaches
+
 ```bash
 # use data preprocessor v4 to preprocess 100 rows of data to train model xgboost
 python3 train.py --nrow 100 --version v4 --model_choice xgboost 
@@ -29,6 +31,8 @@ python3 train.py --nrow 100 --version v4 --model_choice xgboost
 python3 train.py --version v4 --model_choice xgboost
 # reuse data that is generated previously by data preprocessor v4 to speed up
 python3 train.py --reuse --version v4 --model_choice xgboost
+# scale y
+python3 train.py --reuse --scale_y --version v4 --model_choice xgboost
 
 # predict test data only
 python3 predict.py
@@ -39,6 +43,16 @@ python3 preprocess.py --reuse --version v4
 
 # visualization
 python3 visualize.py
+```
+
+### Neural Network approaches
+
+```bash
+# use data preprocessor v5 to process all data to train model dnn_v1
+python3 train_nn.py --model_choice dnn_v1 --reuse --version v5
+
+# predict test data only
+python3 predict_nn.py
 ```
 
 ## train time estimation
