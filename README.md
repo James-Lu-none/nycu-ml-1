@@ -112,9 +112,9 @@ python3 train_nn.py --model_choice dnn_v1_ext --reuse --version v5
 python3 train_nn.py --model_choice dnn_v1_ext --reuse --version v5 --scale_y --use_cvs
 
 # predict preprocessed test data
-python3 predict_nn.py --model_choice dnn_v1_ext --model_dir model/dnn_v1_ext_v5_2025-10-05T06-47-31 --version v5 --reuse
+python3 predict_nn.py --model_choice dnn_v1_ext --model_dir history/best/model/dnn_v1_ext_v5_2025-10-05T06-47-31 --version v5 --reuse
 # predict using all cross validation models and average the results
-python3 predict_nn.py --model_choice dnn_v1_ext --model_dir model/dnn_v1_ext_v5_2025-10-05T06-47-31 --version v5 --reuse --use_cvs
+python3 predict_nn.py --model_choice dnn_v1_ext --model_dir history/best/dnn_v1_ext_v5_2025-10-05T06-47-31 --version v5 --reuse --use_cvs
 ```
 
 ## neural network approaches
