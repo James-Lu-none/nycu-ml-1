@@ -12,11 +12,12 @@ from nn_models import *
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 class predict:
-    def __init__(self, model_dir=None, model_choice=None,version=None, reuse=False):
+    def __init__(self, model_dir=None, model_choice=None,version=None, reuse=False, use_cvs=False):
         self.version = version
         self.model_dir = model_dir
         self.model_choice = model_choice
         self.reuse = reuse
+        self.use_cvs = use_cvs
 
         self.output_path = "output"
         self.data_path = "data"
@@ -68,19 +69,35 @@ class predict:
         y_inv = lambda y: scaler_y.inverse_transform(y.reshape(-1,1)).ravel()
         # load model
         ckpt = None
-        with torch.serialization.safe_globals([StandardScaler]):
-            ckpt = torch.load(os.path.join(self.model_dir,"model_final.pt"), map_location=DEVICE, weights_only=False) #
-        model = self.get_model()
-        model.load_state_dict(ckpt["model_state"])
-        model.to(DEVICE)
-        model.eval()
+        model_files = []
+        model_results = []
+        if self.use_cvs:
+            print("Using all cross validation models to predict and average the results.")
+            model_files = [f for f in os.listdir(self.model_dir) if f.startswith("model_fold_") and f.endswith(".pt")]
+            print(f"Found {len(model_files)} cross-validation model files.")
+        else:
+            print("Using final model only.")
+            model_files = ["model_final.pt"]
+            
+        for mf in model_files:
+            print(f"Loading model from {mf}...")
+            with torch.serialization.safe_globals([StandardScaler]):
+                ckpt = torch.load(os.path.join(self.model_dir,"model_final.pt"), map_location=DEVICE, weights_only=False) #
+            model = self.get_model()
+            model.load_state_dict(ckpt["model_state"])
+            model.to(DEVICE)
+            model.eval()
 
-        # predict
-        with torch.no_grad():
-            preds_s = model(torch.from_numpy(X_all).float().to(DEVICE))  # ensure float32
-            preds_np = preds_s.cpu().numpy()  # convert tensor → numpy
-            preds = y_inv(preds_np)
+            # predict
+            with torch.no_grad():
+                preds_s = model(torch.from_numpy(X_all).float().to(DEVICE))  # ensure float32
+                preds_np = preds_s.cpu().numpy()  # convert tensor → numpy
+                preds = y_inv(preds_np)
+                model_results.append(preds)
 
+        print(f"Averaging predictions across {len(model_results)} models...")
+        preds = np.mean(model_results, axis=0)
+            
         print("Predictions:", preds[:10])
         print("Predictions shape:", preds.shape)
         # save CSV
@@ -100,12 +117,14 @@ if __name__ == "__main__":
     parser.add_argument("--version", type=str, required=True, help="data version to use")
     parser.add_argument("--reuse", action="store_true", help="reuse previous preprocessed data")
     parser.add_argument("--model_choice", type=str, required=True, help="model choice: xgboost, randomforest, regression")
+    parser.add_argument("--use_cvs", action="store_true", help="use cross validation models to predict and average the results")
 
     args = parser.parse_args()
     model_choice = args.model_choice
     model_dir = args.model_dir
     version = args.version
     reuse = args.reuse
+    use_cvs = args.use_cvs
 
-    predictor = predict(model_dir=model_dir, version=version, reuse=reuse, model_choice=model_choice)
+    predictor = predict(model_dir=model_dir, version=version, reuse=reuse, model_choice=model_choice, use_cvs=use_cvs)
     predictor.run()
