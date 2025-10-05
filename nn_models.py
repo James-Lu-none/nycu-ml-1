@@ -44,6 +44,29 @@ class dnn_v1_ext(nn.Module):
         out = self.deep(x)               # (B,1)
         return out.squeeze(1)            # (B,)
 
+class dnn_v1_ext_sched(nn.Module):
+    def __init__(self, num_numeric, num_binary, hidden_sizes=(512, 512, 256, 256, 128, 64), dropout=0.2):
+        super().__init__()
+        D = num_numeric + num_binary
+
+        layers = []
+        in_dim = D
+        for i, h in enumerate(hidden_sizes):
+            layers.append(nn.Linear(in_dim, h))
+            if i > 0:
+                layers.append(nn.BatchNorm1d(h))
+            layers.append(nn.GELU())
+            if i > 0 or i < len(hidden_sizes) - 1:
+                layers.append(nn.Dropout(dropout))
+            in_dim = h
+        layers.append(nn.Linear(in_dim, 1))
+        self.deep = nn.Sequential(*layers)
+
+    def forward(self, x):
+        # x: (B, D)
+        out = self.deep(x)               # (B,1)
+        return out.squeeze(1)            # (B,)
+
 class dnn_v2(nn.Module):
     def __init__(self, num_numeric, num_binary, hidden_sizes=(256,128), dropout=0.2):
         super().__init__()
