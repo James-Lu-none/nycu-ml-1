@@ -107,9 +107,7 @@ python3 visualize.py
 
 ```bash
 # use data preprocessor v5 to process all data to train model dnn_v1_ext, and will predict test data after training
-python3 train_nn.py --model_choice dnn_v1_ext --reuse --version v5
-# use data preprocessor v5 to process all data to train model dnn_v1_ext, and will predict test data using all cross validation models and average the results after training
-python3 train_nn.py --model_choice dnn_v1_ext --reuse --version v5 --scale_y --use_cvs
+python3 train_nn.py --model_choice dnn_v1_ext --reuse --version v5 --scale_y
 
 # predict preprocessed test data
 python3 predict_nn.py --model_choice dnn_v1_ext --model_dir history/best/model/dnn_v1_ext_v5_2025-10-05T06-47-31 --version v5 --reuse
