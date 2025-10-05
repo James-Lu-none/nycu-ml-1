@@ -67,6 +67,16 @@ Saved final model from fold 5 to ./model/dnn_v1_v5_2025-10-04T08-18-08/model_fin
 submit: 2487177.3710
 ```
 
+dnn_v1_ext
+
+```
+Fold MAEs: [857841.25, 906006.125, 865814.8125, 862498.9375, 866247.3125]
+Mean MAE: 871681.6875
+Saved final model from fold 1 to ./model/dnn_v1_ext_v5_2025-10-05T01-34-57/model_final.pt
+
+submit: 2320533.9850
+```
+
 dnn_v2
 
 ```
