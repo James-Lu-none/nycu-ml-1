@@ -46,14 +46,13 @@ class TabularDataset(Dataset):
         return self.X[idx], self.y[idx]
 
 class train_nn:
-    def __init__(self, model_choice=None, nrows=None, reuse=False, version=None, scale_y=False, use_cvs=False):
+    def __init__(self, model_choice=None, nrows=None, reuse=False, version=None, scale_y=False):
         self.model = None
         self.model_choice = model_choice
         self.param_dist = None
         self.nrows = nrows
         self.reuse = reuse
         self.scale_y = scale_y
-        self.use_cvs = use_cvs
         self.version = version
         self.scaler = None
         self.preprocess = preprocess(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version, keep_feature_names=True)
@@ -353,9 +352,10 @@ class train_nn:
 
         print("Saved scalers and column info for inference.")
         
-        predictor = predict(model_dir=out_dir, version=self.version, reuse=self.reuse, model_choice=self.model_choice, use_cvs=self.use_cvs)
+        predictor = predict(model_dir=out_dir, version=self.version, reuse=self.reuse, model_choice=self.model_choice, use_cvs=False)
         predictor.run()
-
+        predictor_use_all_cvs = predict(model_dir=out_dir, version=self.version, reuse=self.reuse, model_choice=self.model_choice, use_cvs=True)
+        predictor_use_all_cvs.run()
         return fold_metrics
 
 
@@ -366,8 +366,6 @@ if __name__ == "__main__":
     parser.add_argument("--model_choice", type=str, required=True, help="model choice: dnn_v1")
     parser.add_argument("--version", type=str, required=True, help="data version to use")
     parser.add_argument("--scale_y", action="store_true", help="scale y variable")
-    parser.add_argument("--use_cvs", action="store_true", help="use cross validation models to predict and average the results")
-    
     args = parser.parse_args()
 
     nrows = args.nrows
@@ -375,9 +373,8 @@ if __name__ == "__main__":
     model_choice = args.model_choice
     version = args.version
     scale_y = args.scale_y
-    use_cvs = args.use_cvs
     if nrows == -1:
         nrows = None
 
-    trainer = train_nn(model_choice=model_choice, nrows=nrows, reuse=reuse, version=version, scale_y=scale_y, use_cvs=use_cvs)
+    trainer = train_nn(model_choice=model_choice, nrows=nrows, reuse=reuse, version=version, scale_y=scale_y)
     trainer.run()
