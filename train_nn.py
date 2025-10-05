@@ -153,9 +153,10 @@ class train_nn:
                 self.early_stop_patience=30
                 self.n_epochs=300
                 self.model = dnn_v1_ext(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols)).to(DEVICE)
-                self.optimizer = AdamW(self.model.parameters(), lr=5e-4, weight_decay=1e-5)
+                self.optimizer = AdamW(self.model.parameters(), lr=1e-2, weight_decay=1e-5)
                 self.criterion = nn.MSELoss()
                 self.scaler = amp.GradScaler("cuda") if torch.cuda.is_available() else None
+                self.scheduler = ReduceLROnPlateau(self.optimizer, mode='min', factor=0.5, patience=5, min_lr=5e-4)
             case "dnn_v1_ext_v2":
                 print("Using model: dnn_v1_ext_v2")
                 self.batch_size=2048
@@ -167,7 +168,7 @@ class train_nn:
                 self.optimizer = AdamW(self.model.parameters(), lr=1e-2, weight_decay=5e-5)
                 self.criterion = nn.MSELoss()
                 self.scaler = amp.GradScaler("cuda") if torch.cuda.is_available() else None
-                self.scheduler = ReduceLROnPlateau(self.optimizer, mode='min', factor=0.5, patience=10, min_lr=1e-6)
+                self.scheduler = ReduceLROnPlateau(self.optimizer, mode='min', factor=0.5, patience=10, min_lr=5e-4)
             case "dnn_v2":
                 print("Using model: dnn_v2")
                 self.batch_size=2048
