@@ -82,7 +82,7 @@ class predict:
         for mf in model_files:
             print(f"Loading model from {mf}...")
             with torch.serialization.safe_globals([StandardScaler]):
-                ckpt = torch.load(os.path.join(self.model_dir,"model_final.pt"), map_location=DEVICE, weights_only=False) #
+                ckpt = torch.load(os.path.join(self.model_dir,mf), map_location=DEVICE, weights_only=False) #
             model = self.get_model()
             model.load_state_dict(ckpt["model_state"])
             model.to(DEVICE)
