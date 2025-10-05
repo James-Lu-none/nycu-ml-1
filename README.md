@@ -137,6 +137,20 @@ Saved final model from fold 1 to ./model/dnn_v1_ext_v5_2025-10-05T01-34-57/model
 submit: 2320533.9850
 ```
 
+dnn_v1_ext_v2
+
+```
+Fold MAEs: [655887.0, 688377.0625, 666850.0625, 672434.3125, 711679.75]
+Mean MAE: 679045.6375
+Saved final model from fold 1 to ./model/dnn_v1_ext_v2_v5_2025-10-05T09-48-19/model_final.pt
+
+submits: 
+usecvs-False: 2565788.9246
+usecvs-True: 2357676.9653
+
+=> shows that using cross validation models to predict and average the results is slightly better (by 8.11%)
+```
+
 dnn_v2
 
 ```
