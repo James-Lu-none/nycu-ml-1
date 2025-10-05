@@ -73,7 +73,7 @@ class predict:
         model_results = []
         if self.use_cvs:
             print("Using all cross validation models to predict and average the results.")
-            model_files = [f for f in os.listdir(self.model_dir) if f.startswith("model_fold_") and f.endswith(".pt")]
+            model_files = [f for f in os.listdir(self.model_dir) if f.startswith("model_fold") and f.endswith(".pt")]
             print(f"Found {len(model_files)} cross-validation model files.")
         else:
             print("Using final model only.")
@@ -108,8 +108,8 @@ class predict:
         })
         os.makedirs("output", exist_ok=True)
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
-        df_out.to_csv(f"output/pred_v5_{self.model_choice}_{timestamp}.csv", index=False)
-        print(f"Saved predictions to output/pred_v5_{self.model_choice}_{timestamp}.csv")
+        df_out.to_csv(f"output/pred_v5_{self.model_choice}_{timestamp}_usecvs-{use_cvs}.csv", index=False)
+        print(f"Saved predictions to output/pred_v5_{self.model_choice}_{timestamp}_usecvs-{use_cvs}.csv")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
