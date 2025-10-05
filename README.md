@@ -22,13 +22,13 @@ data/
 
 ## preprocess data versions
 
-1. v1
+### v1
 
 - 交易年月日 is converted to year, month, weekday
 - categorical features are one-hot encoded
 - numerical features are scaled with StandardScaler
 
-2. v2
+### v2
 
 - 交易年月日 is converted to year, month, weekday
 - categorical features are one-hot encoded
@@ -36,7 +36,7 @@ data/
 - feature "總樓層數" is moved to numeric feature
 - feature "建案名稱", "棟及號" are dropped
 
-3. v3
+### v3
 
 - 交易年月日 is converted to year, month, weekday
 - categorical features are one-hot encoded
@@ -45,7 +45,7 @@ data/
 - feature "建案名稱", "棟及號" are dropped
 - "交易筆棟數" is parsed into three numeric features: 交易筆棟數-土地, 交易筆棟數-建物, 交易筆棟數-車位
 
-4. v4
+### v4
 
 - 交易年月日 is converted to year, month, weekday
 - categorical features are one-hot encoded
@@ -55,7 +55,7 @@ data/
 - "交易筆棟數" is parsed into three numeric features: 交易筆棟數-土地, 交易筆棟數-建物, 交易筆棟數-車位
 - filtered out some outliers in "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛"
 
-5. v5 (best so far)
+### v5 (best so far)
 
 - 交易年月日 is converted to year, month, weekday
 - categorical features are one-hot encoded
@@ -66,7 +66,7 @@ data/
 - filtered out some outliers in "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛"
 - filtered out some outliers in "土地移轉總面積平方公尺" and "總價元"
 
-6. v6
+### v6
 
 - 交易年月日 is converted to year, month, weekday
 - categorical features are one-hot encoded
