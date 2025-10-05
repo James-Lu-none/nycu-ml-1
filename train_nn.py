@@ -23,6 +23,8 @@ from preprocess import preprocess
 from predict_nn import predict
 from nn_models import *
 
+import matplotlib.pyplot as plt
+
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 model_path = "./model"
@@ -231,6 +233,10 @@ class train_nn:
         timestamp = np.datetime64('now').astype('str').replace(':', '-').replace(' ', '_')
         out_dir = os.path.join(model_path, f"{self.model_choice}_{self.version}_{timestamp}")
         os.makedirs(out_dir, exist_ok=True)
+
+        all_fold_train_losses = []
+        all_fold_val_maes = []
+
         for train_idx, val_idx in kf.split(X_all):
             fold += 1
             print(f"Training on fold {fold}/{n_splits}")
@@ -250,11 +256,17 @@ class train_nn:
             epochs_no_improve = 0
             best_ckpt_path = os.path.join(out_dir, f"model_fold{fold}.pt")
 
+            train_losses = []
+            val_maes = []
+
             for epoch in range(1, self.n_epochs+1):
                 train_loss = self.train_one_epoch(train_loader)
                 val_res = self.validate(val_loader, y_transform_inv=y_inv)
                 val_mae = val_res["mae"]
                 print(f"Epoch {epoch}: train_loss={train_loss:.6f} | val_mae={val_mae:.2f} | val_rmse={val_res['rmse']:.2f}")
+
+                train_losses.append(train_loss)
+                val_maes.append(val_mae)
 
                 if val_mae < best_val_mae - 1e-6:
                     best_val_mae = val_mae
@@ -267,6 +279,9 @@ class train_nn:
                         print(f"Early stopping after {epoch} epochs.")
                         break
 
+            all_fold_train_losses.append(train_losses)
+            all_fold_val_maes.append(val_maes)
+
             # Load best model for fold evaluation
             self.load_checkpoint(best_ckpt_path)
             val_out = self.validate(val_loader, y_transform_inv=y_inv)
@@ -278,6 +293,28 @@ class train_nn:
                 best_fold_mae = val_out['mae']
                 best_fold_idx = fold
                 best_fold_ckpt = best_ckpt_path
+
+        plt.figure(figsize=(12, 5))
+        for i, train_losses in enumerate(all_fold_train_losses, 1):
+            plt.plot(train_losses, label=f"Fold {i} Train Loss")
+        plt.xlabel("Epoch")
+        plt.ylabel("Loss")
+        plt.title("Training Loss per Fold")
+        plt.legend()
+        plt.tight_layout()
+        plt.savefig(os.path.join(out_dir, "cv_train_loss_curves.png"))
+        plt.close()
+
+        plt.figure(figsize=(12, 5))
+        for i, val_maes in enumerate(all_fold_val_maes, 1):
+            plt.plot(val_maes, label=f"Fold {i} Val MAE")
+        plt.xlabel("Epoch")
+        plt.ylabel("MAE")
+        plt.title("Validation MAE per Fold")
+        plt.legend()
+        plt.tight_layout()
+        plt.savefig(os.path.join(out_dir, "cv_val_mae_curves.png"))
+        plt.close()
 
         print("=========================================")
         print("Fold MAEs:", fold_metrics)
