@@ -20,26 +20,84 @@ data/
 └── valid-v2.xlsx
 ```
 
+## preprocess data versions
+
+1. v1
+
+- 交易年月日 is converted to year, month, weekday
+- categorical features are one-hot encoded
+- numerical features are scaled with StandardScaler
+
+2. v2
+
+- 交易年月日 is converted to year, month, weekday
+- categorical features are one-hot encoded
+- numerical features are scaled with MinMaxScaler
+- feature "總樓層數" is moved to numeric feature
+- feature "建案名稱", "棟及號" are dropped
+
+3. v3
+
+- 交易年月日 is converted to year, month, weekday
+- categorical features are one-hot encoded
+- numerical features are scaled with RobustScaler
+- feature "總樓層數" is moved to numeric feature
+- feature "建案名稱", "棟及號" are dropped
+- "交易筆棟數" is parsed into three numeric features: 交易筆棟數-土地, 交易筆棟數-建物, 交易筆棟數-車位
+
+4. v4
+
+- 交易年月日 is converted to year, month, weekday
+- categorical features are one-hot encoded
+- numerical features are scaled with MaxAbsScaler
+- feature "總樓層數" is moved to numeric feature
+- feature "建案名稱", "棟及號" are dropped
+- "交易筆棟數" is parsed into three numeric features: 交易筆棟數-土地, 交易筆棟數-建物, 交易筆棟數-車位
+- filtered out some outliers in "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛"
+
+5. v5 (best so far)
+
+- 交易年月日 is converted to year, month, weekday
+- categorical features are one-hot encoded
+- numerical features are scaled with MaxAbsScaler
+- feature "總樓層數" is moved to numeric feature
+- feature "建案名稱", "棟及號" are dropped
+- "交易筆棟數" is parsed into three numeric features: 交易筆棟數-土地, 交易筆棟數-建物, 交易筆棟數-車位
+- filtered out some outliers in "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛"
+- filtered out some outliers in "土地移轉總面積平方公尺" and "總價元"
+
+6. v6
+
+- 交易年月日 is converted to year, month, weekday
+- categorical features are one-hot encoded
+- numerical features are scaled with MaxAbsScaler
+- feature "總樓層數" is moved to numeric feature
+- feature "建案名稱", "棟及號" are dropped
+- "交易筆棟數" is parsed into three numeric features: 交易筆棟數-土地, 交易筆棟數-建物, 交易筆棟數-車位
+- filtered out some outliers in "建物現況格局-房", "建物現況格局-廳", "建物現況格局-衛"
+- filtered out some outliers in "土地移轉總面積平方公尺" and "總價元"
+- removed "移轉層次" from categorical features
+
 ## available commands
 
 ### regression approaches
 
 ```bash
-# use data preprocessor v4 to preprocess 100 rows of data to train model xgboost
-python3 train.py --nrow 100 --version v4 --model_choice xgboost 
-# use data preprocessor v4 to preprocess all data to train model xgboost
-python3 train.py --version v4 --model_choice xgboost
-# reuse data that is generated previously by data preprocessor v4 to speed up
-python3 train.py --reuse --version v4 --model_choice xgboost
+# use data preprocessor v5 to preprocess 100 rows of data to train model xgboost
+python3 train.py --nrow 100 --version v5 --model_choice xgboost 
+# use data preprocessor v5 to preprocess all data to train model xgboost
+python3 train.py --version v5 --model_choice xgboost
+# reuse data that is generated previously by data preprocessor v5 to speed up
+python3 train.py --reuse --version v5 --model_choice xgboost
 # scale y
-python3 train.py --reuse --scale_y --version v4 --model_choice xgboost
+python3 train.py --reuse --scale_y --version v5 --model_choice xgboost
 
 # predict test data only
 python3 predict.py
 
 # preprocess data only
-python3 preprocess.py --version v4
-python3 preprocess.py --reuse --version v4
+python3 preprocess.py --version v5
+python3 preprocess.py --reuse --version v5
 
 # visualization
 python3 visualize.py
@@ -48,11 +106,15 @@ python3 visualize.py
 ### Neural Network approaches
 
 ```bash
-# use data preprocessor v5 to process all data to train model dnn_v1
+# use data preprocessor v5 to process all data to train model dnn_v1, and will predict test data after training
 python3 train_nn.py --model_choice dnn_v1 --reuse --version v5
+# use data preprocessor v5 to process all data to train model dnn_v1_ext, and will predict test data using all cross validation models and average the results after training
+python3 train_nn.py --model_choice dnn_v1_ext --reuse --version v5 --scale_y --use_cvs
 
 # predict preprocessed test data
 python3 predict_nn.py --model_choice dnn_v1 --model_dir model/dnn_v1_v5_2025-10-04T06-57-44 --version v5 --reuse
+# predict using all cross validation models and average the results
+python3 predict_nn.py --model_choice dnn_v1 --model_dir model/dnn_v1_v5_2025-10-04T06-57-44 --version v5 --reuse --use_cvs
 ```
 
 ## neural network approaches
