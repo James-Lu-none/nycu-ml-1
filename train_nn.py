@@ -163,10 +163,10 @@ class train_nn:
                 self.early_stop_patience=50
                 self.n_epochs=500
                 self.model = dnn_v1_ext(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols)).to(DEVICE)
-                self.optimizer = AdamW(self.model.parameters(), lr=5e-4, weight_decay=5e-5)
+                self.optimizer = AdamW(self.model.parameters(), lr=1e-3, weight_decay=5e-5)
                 self.criterion = nn.MSELoss()
                 self.scaler = amp.GradScaler("cuda") if torch.cuda.is_available() else None
-                self.scheduler = ReduceLROnPlateau(self.optimizer, mode='min', factor=0.8, patience=20, min_lr=1e-6, verbose=True)
+                self.scheduler = ReduceLROnPlateau(self.optimizer, mode='min', factor=0.5, patience=10, min_lr=1e-6)
             case "dnn_v2":
                 print("Using model: dnn_v2")
                 self.batch_size=2048
@@ -277,10 +277,12 @@ class train_nn:
                 train_loss = self.train_one_epoch(train_loader)
                 val_res = self.validate(val_loader, y_transform_inv=y_inv)
                 val_mae = val_res["mae"]
-                print(f"Epoch {epoch}: train_loss={train_loss:.6f} | val_mae={val_mae:.2f} | val_rmse={val_res['rmse']:.2f}")
                 if self.scheduler is not None:
                     self.scheduler.step(val_mae)
+                current_lr = self.optimizer.param_groups[0]['lr']
 
+                print(f"Epoch {epoch}: train_loss={train_loss:.6f} | val_mae={val_mae:.2f} | val_rmse={val_res['rmse']:.2f} | lr={current_lr:.6f}")
+                
                 train_losses.append(train_loss)
                 val_maes.append(val_mae)
 
