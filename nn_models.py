@@ -45,10 +45,10 @@ class dnn_v1_ext(nn.Module):
         return out.squeeze(1)            # (B,)
 
 class dnn_v1_ext_v2(nn.Module):
-    def __init__(self, num_numeric, num_binary, hidden_sizes=(512, 512, 256, 256, 128, 64), dropout=0.2):
+    def __init__(self, num_numeric, num_binary, hidden_sizes=(512, 512, 256, 256, 128, 64), dropout=None):
         super().__init__()
         D = num_numeric + num_binary
-
+        dropouts = [0, 0.2, 0.2, 0.2, 0, 0]
         layers = []
         in_dim = D
         for i, h in enumerate(hidden_sizes):
@@ -56,8 +56,8 @@ class dnn_v1_ext_v2(nn.Module):
             if i > 0:
                 layers.append(nn.BatchNorm1d(h))
             layers.append(nn.GELU())
-            if i > 0 or i < len(hidden_sizes) - 2:
-                layers.append(nn.Dropout(dropout))
+            if dropouts[i] > 0:
+                layers.append(nn.Dropout(dropouts[i]))
             in_dim = h
         layers.append(nn.Linear(in_dim, 1))
         self.deep = nn.Sequential(*layers)
