@@ -106,8 +106,8 @@ python3 visualize.py
 ### Neural Network approaches
 
 ```bash
-# use data preprocessor v5 to process all data to train model dnn_v1, and will predict test data after training
-python3 train_nn.py --model_choice dnn_v1 --reuse --version v5
+# use data preprocessor v5 to process all data to train model dnn_v1_ext, and will predict test data after training
+python3 train_nn.py --model_choice dnn_v1_ext --reuse --version v5
 # use data preprocessor v5 to process all data to train model dnn_v1_ext, and will predict test data using all cross validation models and average the results after training
 python3 train_nn.py --model_choice dnn_v1_ext --reuse --version v5 --scale_y --use_cvs
 
