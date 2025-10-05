@@ -117,7 +117,7 @@ python3 predict_nn.py --model_choice dnn_v1_ext --model_dir history/best/dnn_v1_
 
 ## neural network approaches
 
-dnn_v1
+### dnn_v1
 
 ```
 Fold MAEs: [1240608.25, 1256682.125, 1265403.25, 1193372.75, 1171852.875]
@@ -127,7 +127,7 @@ Saved final model from fold 5 to ./model/dnn_v1_v5_2025-10-04T08-18-08/model_fin
 submit: 2487177.3710
 ```
 
-dnn_v1_ext
+### dnn_v1_ext
 
 ```
 hidden_sizes = [512, 256, 128, 64]
@@ -139,7 +139,7 @@ Saved final model from fold 1 to ./model/dnn_v1_ext_v5_2025-10-05T01-34-57/model
 submit: 2320533.9850
 ```
 
-dnn_v1_ext_v2
+### dnn_v1_ext_v2
 
 ```
 hidden_sizes = [512, 512, 256, 256, 128, 64]
@@ -155,7 +155,29 @@ usecvs-True: 2357676.9653
 => shows that using cross validation models to predict and average the results is slightly better (by 8.11%)
 ```
 
-dnn_v2
+```
+hidden_sizes = [512, 512, 256, 256, 128, 64]
+dropouts = [0, 0.2, 0.3, 0.3, 0.2, 0]
+Fold MAEs: [733738.625, 687200.75, 723464.4375, 944811.6875, 684622.9375]
+Mean MAE: 754767.6875
+Saved final model from fold 5 to ./model/dnn_v1_ext_v2_v5_2025-10-05T10-26-30/model_final.pt
+
+submit:
+usecvs-False: 2565788.9246
+usecvs-True: 2357676.9653
+```
+
+```
+hidden_sizes = [512, 512, 256, 256, 128, 64]
+dropouts = [0, 0.3, 0.3, 0.3, 0.3, 0]
+Fold MAEs: [708870.3125, 705738.6875, 944164.6875, 699016.0, 711155.1875]
+Mean MAE: 753788.975
+Saved final model from fold 4 to ./model/dnn_v1_ext_v2_v5_2025-10-05T10-22-46/model_final.pt
+
+submit:
+```
+
+### dnn_v2
 
 ```
 Fold MAEs: [1165582.875, 1249735.875, 1157765.25, 1115201.75, 1208938.625]
@@ -165,7 +187,7 @@ Saved final model from fold 4 to ./model/dnn_v2_v5_2025-10-04T08-21-05/model_fin
 submit: 2864706.8431
 ```
 
-lstm_v2
+### lstm_v2
 
 ```
 Fold MAEs: [956984.9375, 971275.875, 978637.9375, 957400.0, 1050912.0]
