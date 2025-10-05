@@ -16,6 +16,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 from torch.optim import AdamW
+from torch.optim.lr_scheduler import ReduceLROnPlateau
 from torch import amp
 import shutil
 
@@ -57,6 +58,8 @@ class train_nn:
         self.preprocess = preprocess(test=False, nrows=self.nrows, reuse=self.reuse, version=self.version, keep_feature_names=True)
         self.criterion = nn.MSELoss()
         self.scaler = amp.GradScaler("cuda") if torch.cuda.is_available() else None
+        self.scheduler = None
+        self.optimizer = None
 
         self.batch_size=None
         self.grad_clip=None
@@ -153,6 +156,17 @@ class train_nn:
                 self.optimizer = AdamW(self.model.parameters(), lr=5e-4, weight_decay=1e-5)
                 self.criterion = nn.MSELoss()
                 self.scaler = amp.GradScaler("cuda") if torch.cuda.is_available() else None
+            case "dnn_v1_ext_sched":
+                print("Using model: dnn_v1_ext_sched")
+                self.batch_size=2048
+                self.grad_clip=1.0
+                self.early_stop_patience=50
+                self.n_epochs=500
+                self.model = dnn_v1_ext(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols)).to(DEVICE)
+                self.optimizer = AdamW(self.model.parameters(), lr=5e-4, weight_decay=5e-5)
+                self.criterion = nn.MSELoss()
+                self.scaler = amp.GradScaler("cuda") if torch.cuda.is_available() else None
+                self.scheduler = ReduceLROnPlateau(self.optimizer, mode='min', factor=0.8, patience=20, min_lr=1e-6, verbose=True)
             case "dnn_v2":
                 print("Using model: dnn_v2")
                 self.batch_size=2048
@@ -264,6 +278,8 @@ class train_nn:
                 val_res = self.validate(val_loader, y_transform_inv=y_inv)
                 val_mae = val_res["mae"]
                 print(f"Epoch {epoch}: train_loss={train_loss:.6f} | val_mae={val_mae:.2f} | val_rmse={val_res['rmse']:.2f}")
+                if self.scheduler is not None:
+                    self.scheduler.step(val_mae)
 
                 train_losses.append(train_loss)
                 val_maes.append(val_mae)
