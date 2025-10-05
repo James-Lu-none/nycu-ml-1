@@ -145,10 +145,10 @@ class train_nn:
                 print("Using model: dnn_v1_ext")
                 self.batch_size=2048
                 self.grad_clip=1.0
-                self.early_stop_patience=10
-                self.n_epochs=100
+                self.early_stop_patience=30
+                self.n_epochs=300
                 self.model = dnn_v1_ext(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols)).to(DEVICE)
-                self.optimizer = AdamW(self.model.parameters(), lr=1e-3, weight_decay=1e-5)
+                self.optimizer = AdamW(self.model.parameters(), lr=5e-4, weight_decay=1e-5)
                 self.criterion = nn.MSELoss()
                 self.scaler = amp.GradScaler("cuda") if torch.cuda.is_available() else None
             case "dnn_v2":
