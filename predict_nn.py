@@ -34,8 +34,8 @@ class predict:
             case "dnn_v1_ext":
                 model = dnn_v1_ext(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
                 return model
-            case "dnn_v1_ext_sched":
-                model = dnn_v1_ext_sched(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
+            case "dnn_v1_ext_v2":
+                model = dnn_v1_ext_v2(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
                 return model
             case "dnn_v2":
                 model = dnn_v2(num_numeric=len(self.numeric_cols), num_binary=len(self.binary_cols))
