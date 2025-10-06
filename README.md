@@ -205,8 +205,6 @@ Mean MAE: 754767.6875
 Saved final model from fold 5 to ./model/dnn_v1_ext_v2_v5_2025-10-05T10-26-30/model_final.pt
 
 submit:
-usecvs-False: 2565788.9246
-usecvs-True: 2357676.9653
 ```
 
 ```
