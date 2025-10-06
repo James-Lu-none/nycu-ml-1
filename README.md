@@ -132,53 +132,73 @@ submit: 2487177.3710
 ```
 hidden_sizes = [512, 256, 128, 64]
 dropouts = [0, 0.3, 0.3, 0]
-Fold MAEs: [972960.9375, 942788.75, 935431.5, 956261.375, 999357.5]
-Mean MAE: 961360.0125
-Saved final model from fold 3 to ./model/dnn_v1_ext_v5_2025-10-05T13-19-55/model_final.pt
+Fold MAEs: [850625.9375, 883422.0, 840675.6875, 870826.875, 858236.875]
+Mean MAE: 860757.475
+Saved final model from fold 3 to ./model/dnn_v1_ext_v5_2025-10-06T09-16-03/model_final.pt
 
-submit: 
+submits: 
+usecvs-False: 2683518.7292
+usecvs-True: 2430167.1813
 ```
 
 ```
 hidden_sizes = [512, 256, 128, 64]
 dropouts = [0, 0.25, 0.25, 0]
-Fold MAEs: [945931.9375, 912023.3125, 907484.5, 919576.875, 892039.75]
-Mean MAE: 915411.275
-Saved final model from fold 5 to ./model/dnn_v1_ext_v5_2025-10-05T12-52-29/model_final.pt
+Fold MAEs: [940064.4375, 873072.4375, 891805.6875, 929778.875, 866248.6875]
+Mean MAE: 900194.025
+Saved final model from fold 5 to ./model/dnn_v1_ext_v5_2025-10-06T09-49-23/model_final.pt
 
-submit:
+submits:
+usecvs-False: 2519823.6007
+usecvs-True: 2407763.2614
 ```
 
 ```
 hidden_sizes = [512, 256, 128, 64]
 dropouts = [0, 0.2, 0.2, 0]
-Fold MAEs: [857841.25, 906006.125, 865814.8125, 862498.9375, 866247.3125]
-Mean MAE: 871681.6875
-Saved final model from fold 1 to ./model/dnn_v1_ext_v5_2025-10-05T01-34-57/model_final.pt
+Fold MAEs: [886554.5, 852039.125, 862133.4375, 850297.5625, 857256.625]
+Mean MAE: 861656.25
+Saved final model from fold 4 to ./model/dnn_v1_ext_v5_2025-10-06T09-16-26/model_final.pt
 
-submit: 2320533.9850
+submits: 
+usecvs-False: 2511481.4099
+usecvs-True: 2393777.0055
+```
+
+```
+hidden_sizes = [512, 256, 128, 64]
+dropouts = [0, 0.15, 0.15, 0]
+Fold MAEs: [803774.625, 817194.3125, 831948.625, 778852.0, 803775.6875]
+Mean MAE: 807109.05
+Saved final model from fold 4 to ./model/dnn_v1_ext_v5_2025-10-06T09-49-35/model_final.pt
+
+submits: 
+usecvs-False: 2550385.9205
+usecvs-True: 2394293.9338
 ```
 
 ```
 hidden_sizes = [512, 256, 128, 64]
 dropouts = [0, 0.1, 0.1, 0]
-Fold MAEs: [766550.5625, 762082.875, 749337.4375, 747489.0625, 751299.5]
-Mean MAE: 755351.8875
-Saved final model from fold 4 to ./model/dnn_v1_ext_v5_2025-10-05T10-59-29/model_final.pt
+Fold MAEs: [752225.0625, 771252.875, 756377.9375, 745733.0625, 760279.8125]
+Mean MAE: 757173.75
+Saved final model from fold 4 to ./model/dnn_v1_ext_v5_2025-10-06T11-06-22/model_final.pt
 
 submit: 
-usecvs-True: 2384515.0383
+usecvs-False: 2595170.1479
+usecvs-True: 2351787.5687
 ```
 
 ```
 hidden_sizes = [512, 256, 128, 64]
 dropouts = [0, 0.05, 0.05, 0]
-Fold MAEs: [720318.625, 715299.5625, 699193.5, 724340.0, 697486.5625]
-Mean MAE: 711327.65
-Saved final model from fold 5 to ./model/dnn_v1_ext_v5_2025-10-05T11-00-28/model_final.pt
+Fold MAEs: [726560.5625, 712084.6875, 678651.9375, 684868.0625, 714274.75]
+Mean MAE: 703288.0
+Saved final model from fold 3 to ./model/dnn_v1_ext_v5_2025-10-06T11-06-33/model_final.pt
 
 submit: 
-usecvs-True: 2408838.3382
+usecvs-False: 2377851.7083
+usecvs-True: 2352317.7118
 ```
 
 ### dnn_v1_ext_v2
